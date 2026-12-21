@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220">
+ <defs>
+  <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#f9efde" stop-opacity="0"/><stop offset="1" stop-color="#efbd83"/></linearGradient>
+  <g id="palm" fill="#69402d">
+   <path d="M0 0Q5-62-10-108Q-1-55-7 0"/>
+   <path d="M-10-107q-31-29-53 8 23-15 53-8-40 0-38 34 16-27 38-34-23 11-15 42 2-23 15-42 15 12 20 37 6-25-20-37 35-1 46 19-6-32-46-19 16-20 42-16-21-14-42 16-11-33-37-24 21 3 37 24"/>
+  </g>
+  <g id="ear" fill="#bd772b">
+   <path fill="none" stroke="#9e6529" stroke-width="2" d="M0 0Q-8-160 92-177"/>
+   <path d="M3-58q-30-26-19-48Q1-88 3-58m5-24q-9-35 3-46 6 15-3 46m9-22q-2-29 11-41 4 22-11 41m17-28q3-22 22-32-3 20-22 32m21-23q9-19 30-21-9 14-30 21m21-17q23-14 39-2-20 6-39 2"/>
+   <path fill="#df9d3d" d="M5-67q4-26 25-32-5 22-25 32m10-30q8-24 29-25-12 19-29 25m14-28q23-23 36-16-14 16-36 16m21-24q20-19 37-9-16 12-37 9m26-21q24-3 33 12-22-1-33-12"/>
+  </g>
+ </defs>
+ <path fill="url(#mist)" d="M0 0h720v155H0z"/>
+ <circle cx="442" cy="84" r="53" fill="#eea456"/>
+ <path fill="#dfad80" d="M0 102Q75 35 175 91T390 99Q509 55 575 85T720 55V190H0"/>
+ <path fill="#c98158" d="M0 70Q114 125 206 99T401 110Q511 137 596 97T720 100v60H0"/>
+ <g stroke="#774431" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M310 44q9-3 16 5 2-8 12-10m13-12q6-2 11 4 2-7 10-8m-9 36q5-3 10 2 2-5 8-7"/></g>
+ <use href="#palm" transform="translate(224 138) scale(.83)"/><use href="#palm" transform="translate(190 138) scale(.55)"/>
+ <use href="#palm" transform="translate(544 145) scale(.6)"/>
+ <path fill="#955131" d="M0 119Q167 107 300 130T720 103v89H0"/>
+ <path fill="#fae2ad" d="M248 136V98l35-27 37 27v38m0-34h66v34h-66"/>
+ <path fill="#823e2b" d="m236 101 47-37h62l49 40h-75l-36-29-34 26zm38 36v-27h18v27m46-26h12v12h-12zm22 0h12v12h-12z"/>
+ <path fill="#dfa348" d="M0 126Q364 166 720 111v109H0"/>
+ <path fill="#bd6736" d="M0 129Q303 126 634 220H0"/>
+ <path fill="#85432b" d="M0 140Q247 144 449 220H0M720 136q-146 12-256 35l256 49"/>
+ <path fill="none" stroke="#f7ca7e" stroke-width="4" d="M0 147q147 1 376 73M0 164q169 8 265 56M720 153l-206 27m206-7-145 20M423 158q94-23 297-35"/>
+ <path fill="#5b3226" d="M0 173q90 6 190 47H0m720-46-163 46h163"/>
+ <use href="#ear" transform="translate(45 232) rotate(-11) scale(1.2)"/>
+ <use href="#ear" transform="translate(51 234) rotate(15) scale(.91)"/>
+ <use href="#ear" transform="translate(665 235) scale(-1.15 1.15) rotate(-6)"/>
+ <use href="#ear" transform="translate(646 242) scale(-.86 .86) rotate(20)"/>
+</svg>

@@ -1,0 +1,118 @@
+body:has(.shop-account[open]) { overflow: hidden; }
+.shop-account {
+  width: min(940px, 95vw); max-width: 100%; max-height: 92dvh; padding: 0; border: 0; border-radius: 12px;
+  background: var(--paper); color: var(--ink); box-shadow: 0 24px 80px #26130555;
+  font-size: 14px; overflow-wrap: anywhere; overscroll-behavior: contain;
+}
+.shop-account::backdrop {
+  background: #261911a6; backdrop-filter: blur(5px);
+  animation: account-shade 380ms ease-out both;
+}
+.shop-account.account-closing::backdrop { animation: account-clear 390ms ease-in both; }
+.shop-account.account-closing .account-layout { pointer-events: none; }
+.account-opener {
+  position: absolute; left: 50%; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; z-index: 3; pointer-events: none;
+  color: var(--paper); background: var(--rust); opacity: 0; transform: translate(-50%, -50%);
+}
+@keyframes account-shade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes account-clear { from { opacity: 1; } to { opacity: 0; } }
+.account-layout { display: grid; grid-template-columns: 248px minmax(0,1fr); min-height: min(630px, 90dvh); }
+.account-layout aside { padding: 30px 18px; background: #f3ecdf; border-right: 1px solid var(--line); }
+.account-identity, .account-layout nav button, .account-more button, .account-main header,
+.account-between, .account-empty, .account-actions, .account-saved, .account-toggle { display: flex; align-items: center; gap: 12px; }
+.account-identity { padding: 0 5px 24px; border-bottom: 1px solid var(--line); }
+.account-identity > span { display: grid; place-items: center; flex: 0 0 46px; height: 46px; border-radius: 50%; color: var(--paper); background: var(--rust); font: 500 19px var(--font-display); }
+.account-identity small { display: block; margin-top: 3px; color: #715d50; }
+.account-layout nav { margin: 16px 0; }
+.shop-account button:not(.button,.icon-button,.save-rice) {
+  min-height: 44px; padding: 0; border: none; background: transparent; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--rust);
+}
+.shop-account button:not(.button,.icon-button,.save-rice):hover { color: var(--soil); text-decoration: underline; }
+.shop-account svg { flex-shrink: 0; }
+.account-layout nav button:not(.button), .account-more button:not(.button) { width: 100%; padding: 0 12px; text-align: left; color: var(--ink); border-radius: 5px; }
+.account-layout nav button[aria-current] { color: var(--rust); background: #e7d6c3; }
+.account-layout nav button small, .account-more svg:last-child { margin-left: auto; }
+.account-layout nav button + button { margin-top: 4px; }
+.account-main { padding: 24px 34px 32px; min-width: 0; }
+.account-main header { margin-bottom: 18px; }
+.account-main h2, .account-main h3 { margin: 0; font: 500 32px/1.1 var(--font-display); letter-spacing: -.045em; }
+.account-main h2:focus { outline: none; }
+.account-main h3 { font-size: 23px; }
+.account-main header button:last-child { margin-left: auto; }
+.account-main p, .bill p { line-height: 1.55; color: #675548; }
+.account-welcome {
+  padding: 24px 22px 12px; background: linear-gradient(90deg,#f3e1c7 0%, #f3e1c7db 40%, transparent 88%), url('/ploughing-fields.svg') center 50% / cover;
+  border-radius: 8px; color: var(--soil);
+}
+.account-welcome small { font-size: 11px; letter-spacing: .16em; font-weight: 700; }
+.account-welcome h3 { font-size: clamp(25px, 3vw, 36px); margin-top: 6px; max-width: 85%; }
+.account-welcome button, .account-empty button { display: inline-flex; align-items: center; gap: 8px; }
+.account-shortcuts { margin: 18px 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--line); border-radius: 8px; }
+.account-shortcuts button:not(.button) { display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; padding: 16px; gap: 6px; }
+.account-shortcuts button + button:not(.button) { border-left: 1px solid var(--line); }
+.account-shortcuts b { font: 500 24px var(--font-display); color: var(--ink); }
+.account-shortcuts span { grid-column: 1 / -1; color: var(--ink); }
+.account-between, .account-toggle { justify-content: space-between; }
+.account-empty { margin: 9px 0 20px; border-block: 1px solid var(--line); padding: 16px 0 8px; }
+.account-empty p, .account-saved p { margin: 4px 0 0; }
+.account-empty .tied-sack, .account-saved .tied-sack { width: 74px; background: #f0e7d7; border-radius: 8px; }
+.account-more { display: none; }
+.account-footnote { font-size: 12px; }
+.account-main form label { display: grid; gap: 7px; font-size: 13px; font-weight: 600; margin-bottom: 17px; }
+.account-main form input, .account-main textarea { width: 100%; background: white; border: 1px solid #cfbdab; padding: 12px; font-size: 16px; color: var(--ink); border-radius: 4px; }
+.account-actions { flex-wrap: wrap; gap: 0 20px; }
+.account-row, .account-saved { border-top: 1px solid var(--line); padding: 18px 0; }
+.account-tag, .account-notice { border-radius: 5px; background: #e7eddc; color: #435331; padding: 5px 9px; }
+.account-notice { padding: 12px; }
+.account-main progress { width: 100%; accent-color: var(--olive); margin-top: 12px; }
+.account-main summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
+.account-main details, .account-toggle { border-bottom: 1px solid var(--line); }
+.account-toggle { min-height: 58px; cursor: pointer; }
+.account-toggle input { width: 20px; height: 20px; accent-color: var(--rust); }
+.order-progress ol { padding: 0; list-style: none; }
+.order-progress li { border-left: 2px solid var(--line); padding: 6px 12px; color: var(--muted); }
+.order-progress li:first-child { color: var(--olive); font-weight: 700; border-color: var(--olive); }
+.order-progress small { display: block; margin-bottom: 16px; }
+.save-rice {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  border: 0; border-radius: 50%; background: transparent; color: var(--rust); flex-shrink: 0;
+}
+.save-rice svg { width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: #fffaf1eb; transition: transform 180ms var(--ease); }
+.save-rice[aria-pressed="true"] svg { fill: currentColor; }
+.save-rice:hover svg { transform: scale(1.1); }
+.product-art .save-rice { position: absolute; z-index: 4; right: 4px; top: 4px; }
+.product-art .product-tag { max-width: calc(100% - 60px); }
+.account-saved .save-rice { margin-left: auto; }
+@media (max-width: 760px) {
+  .shop-account { width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  .account-layout { display: block; }
+  .account-layout aside { display: none; }
+  .account-main { padding: 0 18px max(24px, env(safe-area-inset-bottom)); }
+  .account-main header { position: sticky; top: 0; z-index: 1; padding: 12px 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .account-main header h2 { font-size: 26px; }
+  .account-shortcuts button:not(.button) { padding: 12px 8px; font-size: 12px; }
+  .account-shortcuts b { font-size: 21px; }
+  .account-more { display: grid; }
+  .account-more button:not(.button) { padding: 0; min-height: 50px; border-bottom: 1px solid var(--line); }
+  .account-welcome { padding: 20px 14px 10px; }
+  .account-empty .tied-sack, .account-saved .tied-sack { width: 58px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-layout nav button, .account-shortcuts button, .account-more button {
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  .account-layout nav button svg, .account-shortcuts button svg, .account-more button svg {
+    transition: transform 220ms var(--ease);
+  }
+  .account-layout nav button[aria-current] svg { transform: scale(1.12); }
+  .account-shortcuts button:active svg, .account-more button:active svg { transform: scale(.86); }
+  .account-main .address-editor, .account-main details[open] > :not(summary) {
+    animation: account-expand 260ms var(--ease) both;
+  }
+}
+@keyframes account-expand {
+  from { opacity: 0; transform: translateY(-7px); }
+  to { opacity: 1; transform: none; }
+}

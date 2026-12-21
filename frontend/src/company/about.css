@@ -1,0 +1,25 @@
+.uzhavan-about { color: #38281f; }
+.promise-intro {
+  text-align: center;
+  background: #f9efde url('/uzhavan-fields.svg') center bottom / 100% auto no-repeat;
+  padding: clamp(38px, 5vw, 80px) 20px 30vw;
+}
+.promise-intro .section-eyebrow { justify-content: center; color: #863b29; margin-bottom: 14px; }
+.promise-intro h1 { font-size: clamp(34px, 5.2vw, 82px); font-weight: 700; letter-spacing: -.045em; line-height: 1.1; text-wrap: balance; }
+.promise-intro p:last-child { max-width: 660px; margin: 16px auto 0; font-size: clamp(18px, 1.7vw, 26px); line-height: 1.5; text-wrap: balance; }
+.promise-intro strong { color: #8c3d2b; font-weight: 700; }
+.uzhavan-about h2 { font: 600 clamp(38px, 4vw, 64px)/1.1 var(--font-script); letter-spacing: -.035em; }
+.purpose-copy, .branch-openings, .founders-story { padding: clamp(40px, 5vw, 82px) max(6%, (100% - 1200px)/2); }
+.purpose-copy { display: grid; grid-template-columns: 2fr 3fr; gap: 30px; }
+.purpose-copy h2 { color: #8c3d2b; }
+.purpose-copy p, .founders-story p { font-size: clamp(16px, 1.3vw, 20px); line-height: 1.7; color: #604b40; }
+.purpose-copy p+p { margin-top: 16px; }
+.branch-openings { text-align: center; background: #fcf8f1; }
+.opening-photos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr)); gap: 18px; align-items: center; margin-top: 32px; }
+.opening-photos img { width: 100%; height: auto; display: block; }
+.founders-story { text-align: center; background: #f5e9db; }
+.founders-story p { max-width: 740px; margin: 18px auto 0; text-wrap: pretty; }
+@media (max-width: 760px) {
+  .purpose-copy { grid-template-columns: 1fr; gap: 16px; }
+  .promise-intro { padding-bottom: calc(30vw + 18px); }
+}
