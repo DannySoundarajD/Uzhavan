@@ -1,8 +1,24 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import { demoFetch } from "./demoApi.js";
 
 const path = location.pathname.replace(/\/+$/, "") || "/";
 const root = document.getElementById("root");
+if (import.meta.env.VITE_DEMO_MODE === "true") {
+  const browserFetch = window.fetch.bind(window);
+  window.fetch = (input, options) => {
+    const requestUrl = new URL(typeof input === "string" || input instanceof URL ? input : input.url, location.href);
+    if (requestUrl.origin === location.origin && requestUrl.pathname.startsWith("/api/")) {
+      return demoFetch(requestUrl, options);
+    }
+    return browserFetch(input, options);
+  };
+  const notice = document.createElement("aside");
+  notice.textContent = "CLIENT PREVIEW · Demo edits and orders stay in this browser. Please use test details only.";
+  notice.setAttribute("role", "note");
+  notice.style.cssText = "position:sticky;top:0;z-index:1000;padding:9px 16px;background:#321d17;color:#fff6ec;text-align:center;font:600 12px/1.5 'DM Sans',sans-serif;letter-spacing:.03em";
+  document.body.prepend(notice);
+}
 const shop = path === "/shop";
 const demo = shop || path === "/demo" || path === "/admin";
 const fonts = document.createElement("link");

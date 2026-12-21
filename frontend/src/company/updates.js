@@ -12,7 +12,7 @@ function showContact(root, contact) {
   const call = () => element("a", phone, "tel:" + phone.replace(/[^+0-9]/g, ""));
   for (const slot of root.querySelectorAll("[data-branch]")) {
     const branch = element("div", "");
-    branch.append(element("strong", "Main Branch"), element("a", "Saravana Rice Mart HQ ↗", "https://share.google/pZi0mHlqqvdZlOoQQ"));
+    branch.append(element("strong", "Main Branch"), element("a", "Uzhavan Rice Mart HQ ↗", "https://share.google/pZi0mHlqqvdZlOoQQ"));
     if (contact.address) branch.append(element("span", contact.address));
     if (phone) branch.append(call());
     if (contact.email) branch.append(element("a", contact.email, "mailto:" + contact.email));

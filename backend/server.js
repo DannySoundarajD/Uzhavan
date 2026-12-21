@@ -7,8 +7,15 @@ import { fileURLToPath } from "node:url";
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
-const dataFile = join(dirname(fileURLToPath(import.meta.url)), "data", "store.json");
+const dataDirectory = process.env.STORE_DATA_DIR || join(dirname(fileURLToPath(import.meta.url)), "data");
+const dataFile = join(dataDirectory, "store.json");
 const adminAccessCode = process.env.ADMIN_ACCESS_CODE ?? "Admin123$1";
+if (process.env.NODE_ENV === "production" && !process.env.ADMIN_ACCESS_CODE) {
+  throw new Error("Set ADMIN_ACCESS_CODE before starting the API in production.");
+}
+if (process.env.TRUST_PROXY === "1") {
+  app.set("trust proxy", 1);
+}
 const adminSessionLifetime = 8 * 60 * 60 * 1000;
 const adminSessions = new Map();
 const loginAttempts = new Map();
@@ -237,7 +244,7 @@ function giftFromBody(body, existing = {}) {
   };
 }
 
-app.use(siteRoutes(dirname(dataFile), adminOnly));
+app.use(siteRoutes(dataDirectory, adminOnly));
 app.use(express.json({ limit: "32kb" }));
 
 app.get("/api/health", (_request, response) => {
