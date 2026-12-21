@@ -36,8 +36,8 @@ The backend creates `backend/data/store.json` on first launch and stores catalog
 This setup is for an interactive client demonstration, not a production launch. The frontend and demo API run entirely in the visitor's browser: catalog edits, test orders, and homepage edits are saved in that browser's local storage. They are not shared across browsers or devices and can be cleared by the visitor. Do not enter real customer information or use real payments.
 
 1. Push these changes to a non-production Git branch, such as `client-preview`.
-2. Import the repository into Vercel and select the repository root as the project root.
-3. Keep the build command as `npm run build` and the output directory as `frontend/dist`; these are configured in `vercel.json`.
+2. Import the repository into Vercel and set **Root Directory** to `frontend`.
+3. Keep the build command as `npm run build` and the output directory as `dist`; these are configured in `frontend/vercel.json`. Do not commit `dist`: Vercel checks out the source and generates it during the build. Its `.gitignore` entry only keeps generated files out of Git.
 4. Add `VITE_DEMO_MODE` = `true` for the **Preview** environment only. Optionally add `VITE_DEMO_ADMIN_CODE` with a temporary demo code. These `VITE_` values are included in browser code and are not secrets.
 5. Deploy the `client-preview` branch as a Vercel Preview and share its URL. The preview notice explains that edits and orders stay in the current browser.
 6. To open the demo admin, visit `/admin` and enter the demo access code. If `VITE_DEMO_ADMIN_CODE` is unset, it defaults to `Admin123$1`.
