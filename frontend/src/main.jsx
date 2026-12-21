@@ -4,7 +4,8 @@ import { demoFetch } from "./demoApi.js";
 
 const path = location.pathname.replace(/\/+$/, "") || "/";
 const root = document.getElementById("root");
-if (import.meta.env.VITE_DEMO_MODE === "true") {
+const demoMode = import.meta.env.PROD || import.meta.env.VITE_DEMO_MODE === "true";
+if (demoMode) {
   const browserFetch = window.fetch.bind(window);
   window.fetch = (input, options) => {
     const requestUrl = new URL(typeof input === "string" || input instanceof URL ? input : input.url, location.href);
