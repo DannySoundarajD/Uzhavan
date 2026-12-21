@@ -42,6 +42,10 @@
 }
 /* Full width Uzhavan navigation */
 .site-header .header-inner.container { width: 100%; max-width: none; padding-inline: clamp(20px, 4vw, 72px); gap: clamp(20px, 3vw, 56px); }
+.site-branding .custom-logo-link,
+.mobile-nav-brand { gap: 10px; text-decoration: none; }
+.site-branding .brand-wordmark,
+.mobile-nav-brand .brand-wordmark { min-width: 0; }
 .brand-wordmark { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 190px; padding: 5px 0; color: #8c3d2b; line-height: 1; text-decoration: none; }
 .brand-wordmark strong { font-family: var(--font-script); font-size: clamp(23px, 2vw, 30px); font-weight: 700; letter-spacing: -.4px; }
 .brand-wordmark small { margin-top: 5px; color: #705d52; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; white-space: nowrap; }
@@ -51,8 +55,13 @@
 .site-header .header-right { flex-shrink: 0; }
 @media (max-width: 1050px) and (min-width: 769px) {
  .site-header .header-inner.container { padding-inline: 20px; gap: 10px; }
+ .site-branding img.custom-logo { height: 56px; }
  .brand-wordmark { min-width: 160px; }
  .main-navigation .nav-menu > li > a { padding-inline: 8px; font-size: 14px; }
+}
+@media (max-width: 768px) {
+ .site-header .header-inner.container { gap: 10px; }
+ .site-branding .custom-logo-link { gap: 7px; }
 }
 /* Keep navigation links grouped around the middle of the wide header. */
 @media (min-width: 769px) {
