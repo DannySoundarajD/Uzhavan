@@ -1,0 +1,28 @@
+.members { min-height:100dvh; background:#fcf7ef; color:#40291e; font:16px/1.55 "DM Sans",sans-serif; padding-bottom:5vh; overflow-wrap:anywhere; }
+.members>header { padding:16px 5%; display:flex; align-items:center; justify-content:space-between; background:#fffdfa; border-bottom:1px solid #e8dbca; }
+.members>header>a { font:600 26px Fraunces,Georgia,serif; color:#8c3d2b; text-decoration:none; }
+.members>header small { display:block; font:700 9px "DM Sans",sans-serif; letter-spacing:.15em; }
+.members nav { display:flex; gap:16px; font-size:14px; }
+.members a { color:#873722; font-weight:600; }
+.members :is(.member-main,.member-auth) h1,.member-art h2 { font:500 clamp(34px,4vw,54px)/1.1 Fraunces,Georgia,serif; letter-spacing:-.045em; margin:12px 0; }
+.members [role=alert] { color:#a0301e; }
+.member-auth { display:grid; grid-template-columns:1fr 1fr; width:min(94%,1000px); margin:5vh auto 0; border:1px solid #eddeca; background:white; border-radius:22px; overflow:hidden; }
+.member-art { padding:44px; display:flex; flex-direction:column; justify-content:end; color:white; background:linear-gradient(transparent 34%,#361a10d9),url(/rice-harvest-960.webp) 75% center/cover; }
+.member-auth form { padding:clamp(24px,4vw,54px); }
+.member-auth label { display:grid; gap:5px; font-size:14px; margin-top:16px; font-weight:600; }
+.member-auth input,.request-row :is(textarea,select) { border:1px solid #dac8b5; border-radius:9px; padding:12px; width:100%; min-width:0; background:white; color:#412718; font:400 16px "DM Sans",sans-serif; }
+.member-auth button { width:100%; margin:22px 0 14px; }
+.member-main { width:min(94%,1080px); margin:clamp(24px,5vw,64px) auto; }
+.member-main>p { margin:12px 0; }
+.member-main>h2 { margin:32px 0 18px; }
+.member-order,.request-row { margin-top:16px; padding:clamp(16px,2vw,28px); border-radius:16px; border:1px solid #eadcc9; background:white; display:flex; gap:20px; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+.member-order button { margin:4px; }
+.full-checkout .parcel { margin-top:24px; }
+.full-checkout .parcel aside { top:16px; }
+.full-checkout .parcel-fields input { font-weight:400; }
+@media(max-width:720px) {
+ .member-auth { grid-template-columns:minmax(0,1fr); margin-top:20px; }
+ .member-art { padding:24px; min-height:148px; }
+ .member-main { width:90%; }
+ .members nav { gap:10px; }
+}

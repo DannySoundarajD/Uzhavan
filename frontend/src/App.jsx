@@ -1,9 +1,10 @@
-import { ParcelCheckout, Tracking } from "./ParcelCheckout";
+import { Tracking } from "./ParcelCheckout";
 import { Hubs, Dispatch } from "./HubAdmin";
+import EnquiryAdmin from "./EnquiryAdmin";
 import SiteEditor from "./SiteEditor";
 import { RiceShop, readBasket, basketKey } from "./RiceShop";
 const isShop = location.pathname.replace(/\/+$/, "") === "/shop";
-const shopName = /^\/(demo|admin)\/?$/.test(location.pathname) ? "Ulavan" : "Uzhavan";
+const shopName = "Uzhavan";
 import Account, { SaveRice } from "./Account";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -17,7 +18,7 @@ const money = (amount) =>
     maximumFractionDigits: 0,
   }).format(amount ?? 0);
 
-async function api(path, options = {}) {
+export async function api(path, options = {}) {
   let response;
   try {
     response = await fetch(path, {
@@ -341,9 +342,9 @@ function Header({ cartCount = 0, onOpenCart, onProfile }) {
         <a href="#our-promise">A little good in every grain <Icon name="arrow" size={14} /></a>
       </div>
       <header className="site-header">
-        <a className="brand" href="/demo" aria-label="Ulavan Rice home">
+        <a className="brand" href="/" aria-label="Uzhavan Rice home">
           <span className="brand-mark"><Icon name="grain" size={22} /></span>
-          <span className="brand-copy"><strong>ulavan</strong><small>RICE & GOOD ROOTS</small></span>
+          <span className="brand-copy"><strong>Uzhavan</strong><small>RICE & GOOD ROOTS</small></span>
         </a>
         <nav id="main-navigation" className="main-nav" aria-label="Main navigation">
           <RiceNavLink href="#our-rice" label="Our rice" icon="grain" onClick={navigate} />
@@ -415,12 +416,12 @@ function HarvestScene() {
 function SiteFooter() {
   return (
     <footer className="site-footer">
-      <a className="brand brand-footer" href="/demo">
+      <a className="brand brand-footer" href="/">
         <span className="brand-mark"><Icon name="grain" size={22} /></span>
-        <span className="brand-copy"><strong>ulavan</strong><small>RICE & GOOD ROOTS</small></span>
+        <span className="brand-copy"><strong>Uzhavan</strong><small>RICE & GOOD ROOTS</small></span>
       </a>
       <p>Good food starts with good roots.</p>
-      <small>© {new Date().getFullYear()} Ulavan Rice</small>
+      <small>© {new Date().getFullYear()} Uzhavan Rice</small>
     </footer>
   );
 }
@@ -658,11 +659,9 @@ function BasketEntrance() {
   );
 }
 
-export function CartDialog({ onBrowse, profile, direct = false, items, products, gifts, hubs, paymentMode, onClose, onQuantity, onRemove, onComplete }) {
-  const [checkout, setCheckout] = useState(direct);
-  const [busy, setBusy] = useState(false);
+export function CartDialog({ onBrowse, items, products, gifts, onClose, onQuantity, onRemove }) {
   const dialogRef = useRef(null);
-  useDialogFocus(dialogRef, () => { if (!busy) onClose(); });
+  useDialogFocus(dialogRef, onClose);
   const cartItems = items.map((item) => ({ ...item, product: products.find((product) => product.id === item.productId) })).filter((item) => item.product);
   const subtotal = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const earnedGift = gifts.filter((gift) => gift.active && subtotal >= gift.minimumSpend).sort((a, b) => b.minimumSpend - a.minimumSpend)[0];
@@ -677,19 +676,16 @@ export function CartDialog({ onBrowse, profile, direct = false, items, products,
     }
     document.getElementById("our-rice").scrollIntoView();
   }
-  useLayoutEffect(() => {
-    dialogRef.current.scrollTop = 0;
-  }, [checkout]);
   return (
-    <div className={direct || checkout ? "overlay" : "overlay basket-overlay"} onMouseDown={(event) => { if (!busy && event.target === event.currentTarget) onClose(); }}>
-      {!direct && !checkout && <BasketEntrance />}
-      <section ref={dialogRef} className={`dialog cart-dialog${checkout ? " parcel-dialog" : " harvest-cart"}`} role="dialog" aria-modal="true" aria-labelledby="cart-heading">
+    <div className="overlay basket-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <BasketEntrance />
+      <section ref={dialogRef} className="dialog cart-dialog harvest-cart" role="dialog" aria-modal="true" aria-labelledby="cart-heading">
         <div className="dialog-header">
           <div>
-            <p className="mini-kicker">{checkout ? "UZHAVAN · MSS PARCEL SERVICE" : <><Icon name="grain" size={17} /> {shopName.toUpperCase()} RICE</>}</p>
-            <h2 id="cart-heading">{checkout ? "Checkout" : "Your basket"}{!checkout && packCount > 0 && <small>{packCount} {packCount === 1 ? "pack" : "packs"}</small>}</h2>
+            <p className="mini-kicker"><Icon name="grain" size={17} /> UZHAVAN RICE</p>
+            <h2 id="cart-heading">Your basket{packCount > 0 && <small>{packCount} {packCount === 1 ? "pack" : "packs"}</small>}</h2>
           </div>
-          <button className="icon-button" disabled={busy} onClick={onClose} aria-label="Close basket"><Icon name="close" /></button>
+          <button className="icon-button" onClick={onClose} aria-label="Close basket"><Icon name="close" /></button>
         </div>
         {cartItems.length === 0 ? (
           <div className="cart-empty">
@@ -698,10 +694,6 @@ export function CartDialog({ onBrowse, profile, direct = false, items, products,
             <p>Choose a rice variety and pack size for your next meal.</p>
             <button className="button button-primary" onClick={browseRice}>Explore our rice <Icon name="arrow" size={17} /></button>
           </div>
-        ) : checkout ? (
-          <ParcelCheckout hubs={hubs} paymentMode={paymentMode} profile={profile} lines={cartItems}
-            subtotal={subtotal} gift={earnedGift} api={api} busy={busy} setBusy={setBusy}
-            back={direct ? onClose : () => setCheckout(false)} complete={onComplete}/>
         ) : (
           <div className="cart-layout">
             <div className="cart-lines">
@@ -734,7 +726,7 @@ export function CartDialog({ onBrowse, profile, direct = false, items, products,
               </div>}
               <p className="basket-certificate"><Icon name="sprout" size={18} /> Farmer-welfare certificate included</p>
               <div className="summary-row summary-total" aria-live="polite"><span>Total</span><strong>{money(subtotal)}</strong></div>
-              <button className="button button-primary button-wide" onClick={() => setCheckout(true)}>Continue to checkout <Icon name="arrow" size={17} /></button>
+              <button className="button button-primary button-wide" onClick={() => location.assign("/checkout")}>Continue to checkout <Icon name="arrow" size={17} /></button>
             </div>
           </div>
         )}
@@ -933,8 +925,8 @@ function AdminPage({ storeData, onReload, onLogout }) {
   return (
     <div className="admin-page">
       <header className="admin-header">
-        <a className="brand" href="/demo"><span className="brand-mark"><Icon name="grain" size={22} /></span><span className="brand-copy"><strong>ulavan</strong><small>SHOP ADMIN</small></span></a>
-        <div className="admin-header-actions"><a className="button button-outline button-small" href="/demo">Storefront <Icon name="arrow" size={15} /></a><button className="button button-quiet button-small" onClick={onLogout}>Sign out</button></div>
+        <a className="brand" href="/"><span className="brand-mark"><Icon name="grain" size={22} /></span><span className="brand-copy"><strong>Uzhavan</strong><small>SHOP ADMIN</small></span></a>
+        <div className="admin-header-actions"><a className="button button-outline button-small" href="/">Storefront <Icon name="arrow" size={15} /></a><button className="button button-quiet button-small" onClick={onLogout}>Sign out</button></div>
       </header>
       <main className="admin-main">
         <div className="admin-intro"><div><p className="eyebrow"><span className="eyebrow-line" /> YOUR SHOP, AT A GLANCE</p><h1>Good morning,<br /><em>shopkeeper.</em></h1><p>Keep the rice shelf fresh and every thank-you just right.</p></div><div className="admin-date"><span>ULAVAN RICE</span><strong>{new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })}</strong></div></div>
@@ -950,6 +942,7 @@ function AdminPage({ storeData, onReload, onLogout }) {
             <button role="tab" aria-selected={tab === "products"} className={tab === "products" ? "active" : ""} onClick={() => setTab("products")}>Rice products <span>{storeData.products.length}</span></button>
             <button role="tab" aria-selected={tab === "gifts"} className={tab === "gifts" ? "active" : ""} onClick={() => setTab("gifts")}>Free gifts <span>{storeData.gifts.length}</span></button>
             <button role="tab" aria-selected={tab === "hubs"} className={tab === "hubs" ? "active" : ""} onClick={() => setTab("hubs")}>Pickup hubs</button>
+            <button role="tab" aria-selected={tab === "enquiries"} className={tab === "enquiries" ? "active" : ""} onClick={()=>setTab("enquiries")}>Requests</button>
             <button role="tab" aria-selected={tab === "orders"} className={tab === "orders" ? "active" : ""} onClick={() => setTab("orders")}>Orders <span>{orders.length}</span></button>
           </div>
           {notice && <p className="admin-notice" role="status"><Icon name="check" size={17} /> {notice}</p>}
@@ -1008,6 +1001,7 @@ function AdminPage({ storeData, onReload, onLogout }) {
             </div>
           )}
 
+          {tab === "enquiries" && <EnquiryAdmin api={api}/>}
           {tab === "hubs" && <Hubs api={api} perform={perform} busy={busy}/>}
           {tab === "orders" && (
             <div className="admin-tab-content">
@@ -1033,17 +1027,17 @@ function AdminLogin({ onSubmit, error, busy }) {
   return (
     <main className="admin-login-screen">
       <header className="admin-login-header">
-        <a className="brand" href="/demo" aria-label="Ulavan Rice storefront">
+        <a className="brand" href="/" aria-label="Uzhavan Rice storefront">
           <span className="brand-mark"><Icon name="grain" size={22} /></span>
-          <span className="brand-copy"><strong>ulavan</strong><small>RICE & GOOD ROOTS</small></span>
+          <span className="brand-copy"><strong>Uzhavan</strong><small>RICE & GOOD ROOTS</small></span>
         </a>
-        <a className="text-link" href="/demo">Back to the shop <Icon name="arrow" size={15} /></a>
+        <a className="text-link" href="/">Back to the shop <Icon name="arrow" size={15} /></a>
       </header>
       <section className="admin-login-card" aria-labelledby="admin-login-heading">
         <span className="admin-login-mark"><Icon name="sprout" size={26} /></span>
         <p className="eyebrow"><span className="eyebrow-line" /> RESTRICTED SHOP TOOLS</p>
         <h1 id="admin-login-heading">Admin sign in</h1>
-        <p>Enter your access code to manage the Ulavan Rice shop.</p>
+        <p>Enter your access code to manage the Uzhavan Rice shop.</p>
         <form onSubmit={(event) => { event.preventDefault(); onSubmit(accessCode); }}>
           <label htmlFor="admin-access-code">Access code</label>
           <input
@@ -1251,8 +1245,7 @@ function App() {
     <>
       {isAdmin
         ? <AdminPage storeData={storeData} onReload={reloadStore} onLogout={logoutAdmin} />
-        : isShop ? <RiceShop products={storeData.products} basket={cart} onAdd={addToCart} onBuy={setBuyNow} openCart={() => setCartOpen(true)} />
-        : <HomePage wishlist={account.wishlist} toggle={toggleSaved} onProfile={() => setProfileOpen(true)} onPreview={setPreview} storeData={storeData} cartCount={cartCount} onOpenCart={() => setCartOpen(true)} onAdd={addToCart} />}
+        : <RiceShop products={storeData.products} basket={cart} onAdd={addToCart} onBuy={product=>location.assign("/checkout?product="+encodeURIComponent(product.id))} openCart={() => setCartOpen(true)} />}
       {delivery && <BasketDelivery delivery={delivery} onFinish={setDelivery} />}
       {preview && <ProductPreview product={preview} onClose={() => setPreview(null)} onAdd={addToCart}
         onBuy={product => { setPreview(null); setBuyNow(product); }} />}

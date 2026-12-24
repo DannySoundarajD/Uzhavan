@@ -11,7 +11,7 @@ test("MSS checkout validates, charges only rice, and fulfils captured payments o
   Object.assign(process.env, {
     PORT:"0", STORE_DATA_DIR:dir, ADMIN_ACCESS_CODE:"test-only", NODE_ENV:"production",
     RAZORPAY_KEY_ID:"mock", RAZORPAY_KEY_SECRET:"mocksecret", RAZORPAY_WEBHOOK_SECRET:"hook",
-    WHATSAPP_TOKEN:"mock", WHATSAPP_PHONE_ID:"123", WHATSAPP_TEMPLATE:"confirmation", WHATSAPP_GRAPH_VERSION:"vTest"
+    WHATSAPP_TRACKING_TEMPLATE:"tracking", WHATSAPP_REMINDER_TEMPLATE:"reminder", WHATSAPP_TOKEN:"mock", WHATSAPP_PHONE_ID:"123", WHATSAPP_TEMPLATE:"confirmation", WHATSAPP_GRAPH_VERSION:"vTest"
   });
   const {server} = await import("./server.js");
   if (!server.listening) await once(server,"listening");
@@ -45,14 +45,25 @@ test("MSS checkout validates, charges only rice, and fulfils captured payments o
     headers:{"Content-Type":"application/json",...headers}});
   const store = () => http(url+"/api/store").then(r=>r.json());
   const {products:[rice],hubs:[hub]} = await store();
-  const data = {customer:{name:"Test Receiver", phone:"9000000000",whatsapp:true},
+  const data = {days:30,reminderConsent:true,customer:{name:"Test Receiver", phone:"9000000000",whatsapp:true},
     hubId:hub.id,freight:hub.freight,items:[{productId:rice.id,quantity:2}],subtotal:rice.price*2};
   assert.equal((await post("orders",data)).status,403);
   assert.equal((await post("admin/hubs",{})).status,401);
   for (const change of [{freight:0},{subtotal:1},{hubId:"invalid"},{customer:{phone:"123"}}]) {
     assert.equal((await post("payment/start",{...data,...change})).status,change.subtotal ? 409 : 400);
   }
-  assert.equal((await post("payment/start",data)).status,200);
+  const signup = async email => {
+    const response = await post("account/signup",{...data.customer,email,password:"test-only-password"});
+    assert.equal(response.status,200);
+    return response.headers.get("set-cookie").split(";")[0];
+  };
+  const buyer = await signup("buyer@example.test");
+  const other = await signup("other@example.test");
+  const orders = cookie => http(url+"/api/account/orders",{headers:{cookie}});
+  assert.equal((await orders("")).status,401);
+  data.accountCheckout=true;
+  assert.equal((await post("payment/start",data)).status,401);
+  assert.equal((await post("payment/start",data,{cookie:buyer})).status,200);
   assert.equal(amount, rice.price*200);
   assert.equal((await store()).products[0].stock,rice.stock);
   const sign = (text,key) => createHmac("sha256",key).update(text).digest("hex");
@@ -70,6 +81,7 @@ test("MSS checkout validates, charges only rice, and fulfils captured payments o
   const order = await (await post("payment/verify",verify)).json();
   assert.equal(order.certificate.customerName, data.customer.name);
   assert.equal(order.certificate.orderId, order.id);
+  assert.ok(Math.abs(Date.parse(order.remindAt)-Date.parse(order.createdAt)-30*86400000)<1000);
   assert.equal(order.freight,218);
   assert.equal(order.total,data.subtotal);
   assert.equal((await store()).products[0].stock,rice.stock-2);
@@ -80,10 +92,28 @@ test("MSS checkout validates, charges only rice, and fulfils captured payments o
   sender = "+91 90000 00001";
   assert.equal(await sendConfirmation(order), "sender mismatch");
   assert.equal(sent.length, 1);
+  sender="+91 99524 99582";
+  assert.deepEqual(await (await orders(other)).json(),[]);
+  assert.deepEqual((await (await orders(buyer)).json()).map(o=>o.id),[order.id]);
   const login = await post("admin/login",{accessCode:"test-only"});
   const cookie = login.headers.get("set-cookie").split(";")[0];
   const resp = await http(url+"/api/admin/orders/"+order.id+"/tracking",{method:"PUT",
     headers:{cookie,"Content-Type":"application/json"},body:JSON.stringify({gc:"QA123"})});
   assert.equal(resp.status,200);
+  assert.equal(sent[1].template.name,"tracking");
+  assert.equal(sent[1].template.components[0].parameters[2].text,"QA123");
+  const {startReminders} = await import("./commerce.js");
+  const due = {...order,remindAt:new Date(0).toISOString()};
+  const db = {orders:[{...due,id:"no-consent",reminderConsent:false},due]};
+  let timer;
+  await new Promise(resolve=>{
+    timer=startReminders(()=>db, mutate=>{mutate(db);resolve()});
+  });
+  clearInterval(timer);
+  assert.equal(due.reminderStatus,"accepted");
+  assert.equal(sent.length,3);
+  assert.equal(sent[2].template.name,"reminder");
+  assert.equal(sent[2].to,"91"+data.customer.phone);
+  assert.equal(sent[2].template.components[0].parameters[2].text,"30");
   assert.deepEqual(await http(url+"/api/tracking/"+order.trackingToken).then(r=>r.json()),{gc:"QA123"});
 });

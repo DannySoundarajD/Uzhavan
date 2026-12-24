@@ -62,6 +62,8 @@ export function Dispatch({order, api, perform, setOrders, busy}) {
   return <form className="dispatch" onSubmit={save}>
     <span>{order.customer.address} · {order.customer.alternate} {order.customer.email}<br/>
       Freight ₹{order.freight} at pickup · WhatsApp {order.whatsappStatus} · {order.paymentId || "Demo"}
+      <br/>Supply · {order.days || "—"} days · Tracking message · {order.trackingStatus || "Awaiting GC"}
+      {order.remindAt && <> · Reminder {new Date(order.remindAt).toLocaleDateString("en-IN")} ({order.reminderStatus || "scheduled"})</>}
       {order.stockReview && <strong> · Stock needs review</strong>}</span>
     <input name="gc" aria-label="MSS GC or LR number" placeholder="MSS GC / LR number" required defaultValue={order.gc} maxLength={40}/>
     <button className="button button-outline" disabled={busy}>Save tracking</button>

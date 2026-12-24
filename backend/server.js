@@ -1,3 +1,5 @@
+import { customerRoutes, account } from "./customers.js";
+import { orderUpdate, startReminders } from "./commerce.js";
 import { initialHubs, editHub, parcelDetails, assignTracking } from "./parcel.js";
 import { paymentMode, authentic, gateway, sendConfirmation } from "./commerce.js";
 import { siteRoutes } from "./site.js";
@@ -239,6 +241,7 @@ function giftFromBody(body, existing = {}) {
   };
 }
 
+app.use(customerRoutes(()=>store,updateStore,adminOnly,dataDirectory));
 app.use(siteRoutes(dataDirectory, adminOnly));
 app.use(express.json({ limit: "32kb", verify(req, _res, buffer) {
   if (req.path === "/api/razorpay/webhook") req.raw = buffer;
@@ -309,7 +312,20 @@ for (const method of ["post", "put", "delete"]) {
   });
 }
 app.put("/api/admin/orders/:id/tracking", async (req, res) => {
-  res.json(await updateStore(next => assignTracking(next, req.params.id, req.body)));
+  const {order,changed}=await updateStore(next=>{
+    const previous=next.orders.find(o=>o.id===req.params.id)?.gc;
+    const order=assignTracking(next,req.params.id,req.body);
+    const changed=previous!==order.gc || !["pending","accepted","demo"].includes(order.trackingStatus);
+    if(changed) order.trackingStatus="pending";
+    return {order,changed};
+  });
+  if (!changed) return res.json(order);
+  const status=await orderUpdate(order,"TRACKING");
+  res.json(await updateStore(next=>{
+    const saved=next.orders.find(o=>o.id===order.id);
+    if(saved.gc===order.gc) saved.trackingStatus=status;
+    return saved;
+  }));
 });
 app.get("/api/tracking/:token", (req, res) => {
   const order = store.orders.find(o => o.trackingToken === req.params.token);
@@ -317,7 +333,11 @@ app.get("/api/tracking/:token", (req, res) => {
   res.set("Cache-Control", "no-store").json({gc: order.gc || ""});
 });
 
-function quote(next, body) {
+function quote(next, req) {
+  const body=req.body;
+  const days= requireWholeNumber(body?.days,"Supply duration",{minimum:1, maximum:730});
+  const userId=account(next,req)?.id;
+  if (body.accountCheckout && !userId) throw new HttpError(401,"Your session expired. Please log in again.");
   const {customer, hub} = parcelDetails(next, body);
   if (!Array.isArray(body?.items) || body.items.length === 0 || body.items.length > 30) {
     throw new HttpError(400, "Add at least one rice pack before placing your order.");
@@ -353,7 +373,7 @@ function quote(next, body) {
     .sort((left, right) => right.minimumSpend - left.minimumSpend)[0] ?? null;
   if (subtotal !== body.subtotal) throw new HttpError(409, "Prices changed. Please reopen your basket.");
   return {
-    customer, hub, items: lines, subtotal, total: subtotal,
+    customer, hub, userId, days, reminderConsent:body.reminderConsent===true, items: lines, subtotal, total: subtotal,
     freight: lines.reduce((sum, line) => sum + line.quantity * hub.freight, 0),
     gift: gift ? { name: gift.name, description: gift.description } : null,
   };
@@ -363,6 +383,7 @@ function complete(next, draft, payment) {
   const id = `UR-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 5).toUpperCase()}`;
   const createdAt = new Date().toISOString();
   const order = { ...draft, id, createdAt, payment, trackingToken: randomUUID(),
+    remindAt: draft.reminderConsent ? new Date(Date.now()+draft.days*86400000).toISOString() : null,
     whatsappStatus: draft.customer.whatsapp ? "pending" : "declined",
     certificate: { customerName: draft.customer.name, orderId: id, issuedAt: createdAt } };
   for (const line of draft.items) {
@@ -386,13 +407,13 @@ async function notify(order) {
 
 app.post("/api/orders", async (req, res) => {
   if (paymentMode !== "demo") throw new HttpError(403, "Online payment is required.");
-  const order = await updateStore(next => complete(next, quote(next, req.body), "demo"));
+  const order = await updateStore(next => complete(next, quote(next, req), "demo"));
   res.status(201).json(await notify(order));
 });
 
 app.post("/api/payment/start", async (req, res) => {
   if (paymentMode !== "razorpay") throw new HttpError(503, "Online payments are not configured.");
-  const draft = quote(store, req.body);
+  const draft = quote(store, req);
   const amount = draft.total * 100;
   const gatewayOrder = await gateway("orders", { amount, currency: "INR", receipt: randomUUID() });
   await updateStore(next => {
@@ -517,3 +538,6 @@ store = await loadStore();
 export const server = app.listen(port, () => {
   console.log(`Ulavan Rice API listening on http://localhost:${port}`);
 });
+
+const reminderTimer=startReminders(()=>store,updateStore);
+server.on("close",()=>clearInterval(reminderTimer));

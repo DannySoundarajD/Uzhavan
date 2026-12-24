@@ -52,6 +52,8 @@ export function Tracking({token}) {
 }
 
 export function ParcelCheckout({hubs = [], paymentMode, profile, lines, subtotal, gift, api, back, complete, busy, setBusy}) {
+  const [days,setDays] = useState("");
+  const [reminderConsent,setReminderConsent] = useState(false);
   const [step, setStep] = useState(1);
   const [hubId, select] = useState("");
   const [state, setState] = useState("");
@@ -99,7 +101,7 @@ export function ParcelCheckout({hubs = [], paymentMode, profile, lines, subtotal
   }
   function changeStep(value) {
     setStep(value); setError("");
-    form.current.closest(".cart-dialog").scrollTop = 0;
+    window.scrollTo({top:0,behavior:"instant"});
   }
   async function submit(event) {
     event.preventDefault();
@@ -109,7 +111,7 @@ export function ParcelCheckout({hubs = [], paymentMode, profile, lines, subtotal
     if (step === 1) return changeStep(2);
     setBusy(true); setError("");
     try {
-      const payload = {customer, hubId, freight:hub.freight, subtotal,
+      const payload = {customer, days:Number(days), reminderConsent, accountCheckout:Boolean(profile), hubId, freight:hub.freight, subtotal,
         items:lines.map(({productId,quantity})=>({productId,quantity}))};
       const order = paymentMode === "razorpay" ? await pay(api,payload)
         : await api("/api/orders",{method:"POST",body:JSON.stringify(payload)});
@@ -151,11 +153,15 @@ export function ParcelCheckout({hubs = [], paymentMode, profile, lines, subtotal
           {field("alternate","Alternate phone (optional)",{type:"tel",pattern:"[6-9][0-9]{9}",maxLength:10})}
           {field("email","Email (optional)",{type:"email",autoComplete:"email",maxLength:160})}
         </div>
-        <label className="wa-opt"><input type="checkbox" checked={customer.whatsapp} onChange={e=>setCustomer({...customer,whatsapp:e.target.checked})}/>Send my order confirmation to my mobile on WhatsApp from Uzhavan (+91 99524 99582).</label>
+        <h3>Your rice supply</h3>
+        <label>How many days will this rice last?<input required type="number" min="1" max="730" placeholder="For example, 30" value={days} onChange={e=>setDays(e.target.value)}/></label>
+        <label className="wa-opt"><input type="checkbox" checked={reminderConsent} onChange={e=>setReminderConsent(e.target.checked)}/>Remind me on WhatsApp when this supply runs out, counting from the order date.</label>
+        <label className="wa-opt"><input type="checkbox" checked={customer.whatsapp} onChange={e=>setCustomer({...customer,whatsapp:e.target.checked})}/>Send my order confirmation and MSS tracking details on WhatsApp from Uzhavan (+91 99524 99582).</label>
       </> : <>
         <h3>Pickup &amp; receiver</h3>
         <p><strong>{customer.name}</strong> · {customer.phone}<br/>{customer.alternate} {customer.email}</p>
         <p>MSS · {hub.name}<br/>{hub.address}, {hub.city}, {hub.state} {hub.pin}<br/>Counter phone · {hub.phone}</p>
+        <p>Rice supply · {days} days{reminderConsent && " · WhatsApp reminder requested"}</p>
         <h3>Payment method</h3>
         {paymentMode==="razorpay" ? <p><strong>Razorpay</strong><br/>Pay securely by UPI, card, netbanking or wallet.</p> :
          <p>{paymentMode==="demo" ? "Preview order only. No money will be collected or WhatsApp message sent." : "Online payments are currently unavailable."}</p>}

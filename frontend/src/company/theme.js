@@ -290,12 +290,12 @@ export function mountTheme() {
 				// Reset to a clean state every time the modal opens, in case it's
 				// being reopened after a previous submit (success/error message
 				// still showing, button disabled, old fields still filled in).
-				if (form) form.reset();
+				if (form) { form.reset(); form.querySelector('.wa-enquiry')?.remove(); }
 				if (productName && productIn) productIn.value = productName;
 				if (success) success.hidden = true;
 				if (error) error.hidden = true;
 				if (actions) actions.style.display = '';
-				if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send quote request'; }
+				if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send request'; }
 				if (nameField) nameField.focus();
 			}
 			function close() {

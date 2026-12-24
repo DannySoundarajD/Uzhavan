@@ -1,3 +1,4 @@
+import { setupCustomers } from "./customers";
 import { renderUpdates } from "./updates.js";
 import { mountShopping } from "../RiceShop.jsx";
 import shell from "./shell.html?raw";
@@ -89,12 +90,14 @@ export async function renderCompany(root, path) {
       }
     }
   }
+  setupCustomers(root);
   animateNavigation(root);
   for (const link of root.querySelectorAll(".site-footer a[href]")) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
   }
   root.addEventListener("submit", event => {
+    if (event.target.matches(".quote-form")) return;
     event.preventDefault();
     const status = event.target.querySelector(".preview-note");
     status.textContent = "Preview complete. No information was sent or saved.";

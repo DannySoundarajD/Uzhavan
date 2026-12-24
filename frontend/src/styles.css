@@ -995,3 +995,8 @@ body:has(.cart-dialog) { overflow: hidden; }
 .parcel .parcel-tariff { padding:12px 14px; border-radius:10px; background:#f4e5cf; color:#713821; }
 
 .post-add { display:flex; flex-wrap:wrap; gap:10px; margin-block:18px; }
+.request-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr); gap:20px; background:#fffdfa; margin:20px 0; padding:20px; border:1px solid #e3d2bd; border-radius:14px; font-size:15px; line-height:1.7; overflow-wrap:anywhere; }
+.request-row b { text-transform:capitalize; }
+.request-row form,.request-row label { display:grid; gap:8px; }
+.request-row :is(textarea,select) { padding:10px; border:1px solid #d8c5b4; border-radius:8px; font:inherit; min-width:0; }
+@media(max-width:760px){.request-row{grid-template-columns:minmax(0,1fr)}}

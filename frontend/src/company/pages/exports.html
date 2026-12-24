@@ -44,6 +44,57 @@
     </ol>
   </section>
 
+  <section class="private-rice">
+    <div><p class="trade-label">White label &amp; private labelling</p>
+      <h2>Pack Uzhavan rice under your own name.</h2>
+      <p>Share your logo and the quantity you need. Our team will discuss the variety, pack size and label with you.</p>
+      <button class="js-quote-open" type="button" data-quote-target="label" aria-haspopup="dialog">Your brand, your label <span aria-hidden="true">+</span></button>
+    </div>
+    <img src="/rice-sack.svg" alt="" loading="lazy">
+  </section>
+  <section class="sea-ports">
+    <p class="trade-label">Logistics</p>
+    <h2>Ports we operate from</h2>
+    <p>Tell us your destination and preferred sailing date so we can discuss the best port for your shipment.</p>
+    <ul>
+      <li>Chennai<small>Tamil Nadu</small></li>
+      <li>Tuticorin<small>Tamil Nadu</small></li>
+      <li>Cochin<small>Kerala</small></li>
+      <li>JNPT<small>Maharashtra</small></li>
+      <li>Mundra<small>Gujarat</small></li>
+    </ul>
+    <svg aria-hidden="true" viewBox="0 0 1080 115" fill="none" stroke="currentColor" stroke-width="2">
+      <defs><g id="dock"><path d="M10 100V37L55 5V100M2 37H154L55 5M5 37L55 21L118 37M26 100L55 37M135 37V62M128 62H142"/><rect x="112" y="62" width="46" height="22" rx="2"/></g></defs>
+      <use href="#dock"/><use href="#dock" transform="translate(365 24) scale(-.75 .75)"/>
+      <path d="M0 100H372M937 100H1080M0 107H1080M55 114H970" opacity=".55"/>
+      <g fill="currentColor"><path d="M426 79H610L660 66L631 101H450Z"/><path d="M448 76V44H440V38H478V44H472V76M458 38V20"/></g>
+      <path d="M483 75V55H610V75ZM485 55V36H578V55M515 36V75M546 36V75M578 55V75"/>
+      <use href="#dock" transform="translate(1070 0) scale(-1 1)"/>
+      <path d="M707 100V74H891V100M748 74V48H850V74M795 48V100M748 74V100M850 74V100"/>
+    </svg>
+  </section>
+  <div class="quote-modal" aria-hidden="true" data-quote-modal="label">
+    <div class="quote-modal-overlay js-quote-close"></div>
+    <div class="quote-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="label-title">
+      <div class="quote-modal-head"><button aria-label="Close" class="quote-modal-close js-quote-close" type="button">×</button>
+        <span class="quote-modal-eyebrow">Private labelling</span><h2 id="label-title">Your brand, your label</h2>
+      </div>
+      <div class="quote-modal-body">
+        <form class="quote-form" method="post">
+          <div class="qf-field"><label for="label-company">Company name</label><input data-qf-name id="label-company" name="company" required maxlength="120"></div>
+          <div class="qf-row">
+            <div class="qf-field"><label for="label-name">Your name</label><input id="label-name" name="name" required maxlength="100"></div>
+            <div class="qf-field"><label for="label-phone">Contact number</label><input id="label-phone" type="tel" name="phone" required placeholder="+91"></div>
+          </div>
+          <div class="qf-field"><label for="label-logo">Brand logo · PNG, JPEG or WebP up to 2 MB</label><input id="label-logo" name="logo" type="file" required accept="image/png,image/jpeg,image/webp"></div>
+          <div class="qf-field"><label for="label-qty">Quantity</label><input id="label-qty" name="quantity" required maxlength="120" placeholder="e.g. 200 bags of 25 kg"></div>
+          <label class="quote-consent"><input type="checkbox" name="consent"> Send confirmation and replies to this number on WhatsApp.</label>
+          <div class="qf-actions"><button type="submit" class="qf-submit">Send request</button></div>
+          <p class="qf-success" role="status" hidden></p><p class="qf-error" role="alert" hidden></p>
+        </form>
+      </div>
+    </div>
+  </div>
   <section class="trade-contact">
     <div><p class="trade-label">Export enquiries</p><h2>What would you like to source?</h2></div>
     <div class="trade-actions">

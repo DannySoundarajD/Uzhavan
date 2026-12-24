@@ -60,3 +60,26 @@
   .trade-label { font-size:11px; letter-spacing:.11em; }
   .trade-actions a,.trade-actions .btn { font-size:14px; }
 }
+.private-rice,.sea-ports { padding:var(--space) var(--gutter); }
+.private-rice { display:grid; grid-template-columns:1.5fr 1fr; align-items:center; gap:5vw; background:#fffaf3; }
+.private-rice img { max-height:350px; width:100%; object-fit:contain; }
+.private-rice h2+p,.sea-ports h2+p { max-width:58ch; line-height:1.7; margin-top:18px; }
+.private-rice .js-quote-open { display:flex; justify-content:space-between; width:min(100%,430px); padding:14px 0; align-items:center; color:#843c28; border-block:1px solid #d7bca4; margin-top:24px; font-size:19px; font-weight:600; }
+.private-rice button span { border-radius:50%; background:#8c3d2b; color:white; width:44px; height:44px; display:grid; place-items:center; font-size:25px; }
+.sea-ports { background:linear-gradient(120deg,#45241c,#773820); color:#ffefd8; padding-bottom:0; overflow:hidden; }
+.sea-ports .trade-label,.sea-ports svg { color:#efb47f; }
+.sea-ports h2 { color:white; }
+.sea-ports svg { display:block; width:100%; margin-top:42px; opacity:.76; }
+.sea-ports ul { display:grid; grid-template-columns:repeat(5,1fr); margin:44px 0 0; list-style:none; padding:0; }
+.sea-ports li { position:relative; border-top:1px dashed #eeab73; padding-top:22px; font:600 clamp(23px,2.2vw,38px) var(--font-script); }
+.sea-ports li::before { position:absolute; content:""; top:-6px; left:0; background:#ffd095; width:11px; height:11px; border-radius:50%; box-shadow:0 0 0 6px #ffffff14; }
+.sea-ports small { display:block; color:#f3ccb0; margin-top:5px; font:400 15px var(--font-body); }
+.export-page .quote-modal h2 { color:white; font:600 28px var(--font-body); }
+@media(max-width:700px) {
+ .private-rice { grid-template-columns:1fr; }
+ .private-rice img { max-height:200px; grid-row:1; }
+ .sea-ports ul { grid-template-columns:1fr; margin-top:28px; }
+ .sea-ports li { border-top:none; border-left:1px dashed #eeab73; display:flex; justify-content:space-between; align-items:center; padding:10px 0 10px 20px; }
+ .sea-ports li::before { left:-6px; top:calc(50% - 6px); }
+ .sea-ports svg { width:140%; margin-left:-20%; }
+}
