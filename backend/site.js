@@ -22,7 +22,7 @@ function normalize(body) {
     if (clean[key] && !/^https:\/\//i.test(clean[key])) throw new TypeError("Social links must start with https://");
   }
   const entries = posts.map(post => {
-    if (!["event", "news"].includes(post?.type) || !/^\d{4}-\d{2}-\d{2}$/.test(post.date) ||
+    if (!["event", "news", "article"].includes(post?.type) || !/^\d{4}-\d{2}-\d{2}$/.test(post.date) ||
         !Number.isFinite(Date.parse(post.date))) throw new TypeError("Choose a date and category.");
     return {
       type: post.type, date: post.date, published: post.published === true,

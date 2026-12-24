@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Tracking } from "./ParcelCheckout";
 import { createRoot } from "react-dom/client";
 import "./RiceShop.css";
 
@@ -20,19 +21,19 @@ function Pack({ product }) {
   </span>;
 }
 
-function Shelf({ products, onAdd, selected, onBuy, basket }) {
-  return <div className="grain-grid">{products.map(product => {
+function Shelf({ products, onAdd, selected, onBuy, basket, copy = false }) {
+  return <div className="grain-grid" aria-hidden={copy || undefined}>{products.map(product => {
     const held = basket.find(i => i.productId === product.id)?.quantity || 0;
     const full = held >= Math.min(100, product.stock);
     return <article className="grain-tile" data-pack={product.id} key={product.id}>
-      <a href={"/shop?product=" + encodeURIComponent(product.id)} className="grain-product">
+      <a tabIndex={copy ? -1 : undefined} href={"/shop?product=" + encodeURIComponent(product.id)} className="grain-product">
         <Pack product={product} />
         <strong>{product.name}</strong>
         <span>{product.weight} <b>{price(product.price)}</b></span>
       </a>
       {selected && <p>{product.description}</p>}
       <div className="grain-buttons">
-        <button disabled={full} onClick={() => onAdd(product)}>{!product.stock ? "Sold out" : full ? "All available packs in cart" : "Add to cart"}</button>
+        <button tabIndex={copy ? -1 : undefined} disabled={full} onClick={() => onAdd(product)}>{!product.stock ? "Sold out" : full ? "All available packs in cart" : "Add to cart"}</button>
         {selected && <button disabled={!product.stock} onClick={() => onBuy(product)}>Buy now</button>}
       </div>
     </article>;
@@ -43,10 +44,11 @@ export function RiceShop({ products, basket, onAdd, onBuy, openCart }) {
   const id = new URLSearchParams(location.search).get("product");
   const selected = products.find(p => p.id === id);
   return <div className="grain-shop">
-    <header><a href="/">Uzhavan<small>BY SARAVANA RICE</small></a>
+    <header><a href="/">Uzhavan<small>BY SARAVANA RICE Mart</small></a>
       <button className="cart-button" onClick={openCart}>Cart ({basket.reduce((n,i)=>n+i.quantity,0)})</button>
     </header>
     <main className="grain-shelf" id="our-rice">
+      <Tracking token={localStorage.getItem("uzhavan-last-tracking")} />
       <a href={id ? "/shop" : "/#products"}>← {id ? "All rice varieties" : "Home"}</a>
       <h1>{selected ? selected.name : "Shop our rice"}</h1>
       {id && !selected && <p>This rice is no longer listed. Browse the available packs below.</p>}
@@ -88,19 +90,59 @@ function Featured({ openCart }) {
   if (error) return <p role="alert">{error} <button onClick={()=>location.reload()}>Retry</button></p>;
   if (!products) return <p>Loading rice varieties…</p>;
   if (!products.length) return <p>There are no packs available today.</p>;
+  return <ProductLoop products={products} basket={basket} onAdd={add} />;
+}
+
+function ProductLoop({ products, ...props }) {
+  const rail = useRef(null);
+  const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // Keep at least five cards beyond a full cycle, even with a short catalogue.
+  const copies = 1 + Math.ceil(5 / products.length);
+  useEffect(() => {
+    if (paused || products.length === 1) return;
+    const el = rail.current;
+    let frame, last, fraction = 0;
+    function tick(now) {
+      const elapsed = Math.min(now - (last || now), 64);
+      last = now;
+      if (!el.matches(":focus-within, :active") && !(matchMedia("(hover:hover)").matches && el.matches(":hover")) && !document.querySelector("dialog[open]")) {
+        fraction += elapsed * 0.038;
+        const pixels = Math.floor(fraction);
+        fraction -= pixels;
+        if (pixels) {
+          const next = el.scrollLeft - pixels;
+          el.scrollLeft = next < 0 ? next + el.firstElementChild.offsetWidth : next;
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+    });
+    observer.observe(el);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [paused, products.length]);
+
   function move(direction) {
-    const grid = document.querySelector("#featured-store .grain-grid");
-    const stride = grid.children[1].offsetLeft - grid.children[0].offsetLeft;
-    const index = Math.round(grid.scrollLeft / stride);
-    grid.scrollTo({ left: ((index + direction + products.length) % products.length) * stride,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    setPaused(true);
+    const el = rail.current;
+    const width = el.firstElementChild.offsetWidth;
+    const step = width / products.length;
+    el.scrollLeft %= width;
+    if (direction < 0 && el.scrollLeft < step) el.scrollLeft += width;
+    el.scrollBy({ left: direction * step, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
+  if (products.length === 1) return <>
+    <Shelf products={products} {...props} />
+    <a className="grain-all" href="/shop">Shop all rice →</a>
+  </>;
   return <>
-    <Shelf products={products} basket={basket} onAdd={add} />
+    <div ref={rail} className="grain-loop" onTouchStart={() => setPaused(true)}>
+      {Array.from({ length: copies }, (_, i) =>
+        <Shelf key={i} products={products} copy={i > 0} {...props} />)}
+    </div>
     <div className="grain-controls">
-      {products.length > 1 && <button aria-label="Previous rice" onClick={() => move(-1)}>←</button>}
-      <a className="grain-all" href="/shop">Shop all rice →</a>
-      {products.length > 1 && <button aria-label="Next rice" onClick={() => move(1)}>→</button>}
     </div>
   </>;
 }
@@ -117,10 +159,13 @@ export function mountShopping(root) {
     dialog.querySelector("button").onclick = () => dialog.close();
     document.body.append(dialog);
     dialog.addEventListener("close", () => {
+      root.inert = false;
       dialog.remove();
       window.dispatchEvent(new Event("basketchange"));
     }, { once: true });
-    dialog.showModal();
+    // Keep Razorpay's body-level iframe above the cart during hosted payment.
+    root.inert = true;
+    dialog.show();
     try {
       localStorage.setItem(basketKey, JSON.stringify(items));
       sync();

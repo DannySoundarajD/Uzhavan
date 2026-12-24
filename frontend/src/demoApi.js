@@ -1,9 +1,9 @@
+import { initialHubs, editHub, parcelDetails, assignTracking } from "../../backend/parcel.js";
 const storeKey = "ulavan-client-demo-store-v1";
 const siteKey = "ulavan-client-demo-site-v1";
 const adminKey = "ulavan-client-demo-admin-v1";
 
 const initialStore = {
-  settings: { certificateThreshold: 2000 },
   products: [
     { id: "ponni-raw", name: "Ponni Raw Rice", description: "A familiar everyday grain with a soft bite and gentle aroma.", weight: "5 kg", price: 485, stock: 36, highlight: "Everyday favourite" },
     { id: "seeraga-samba", name: "Seeraga Samba", description: "Small-grain rice with a fragrant finish, made for a special biryani.", weight: "5 kg", price: 845, stock: 22, highlight: "For the feast" },
@@ -24,7 +24,9 @@ const emptySite = {
 
 function readData(key, initialValue) {
   const saved = localStorage.getItem(key);
-  return saved === null ? structuredClone(initialValue) : JSON.parse(saved);
+  const data = saved === null ? structuredClone(initialValue) : JSON.parse(saved);
+  if (key === storeKey) data.hubs ??= structuredClone(initialHubs);
+  return data;
 }
 
 function writeData(key, value) {
@@ -97,19 +99,7 @@ function pathId(pathname, prefix) {
 }
 
 function createOrder(body, store) {
-  const customerInput = body.customer ?? {};
-  const customer = {
-    name: requireText(customerInput.name, "Name", 100),
-    phone: requireText(customerInput.phone, "Phone number", 30),
-    address: requireText(customerInput.address, "Delivery address", 240),
-    email: typeof customerInput.email === "string" ? customerInput.email.trim() : "",
-  };
-  if (!/^[+()\d\s-]{7,30}$/.test(customer.phone)) {
-    throw Object.assign(new Error("Enter a valid phone number."), { status: 400 });
-  }
-  if (customer.email.length > 160 || (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email))) {
-    throw Object.assign(new Error("Enter a valid email address."), { status: 400 });
-  }
+  const {customer, hub} = parcelDetails(store, body);
   if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 30) {
     throw Object.assign(new Error("Add at least one rice pack before placing your order."), { status: 400 });
   }
@@ -137,14 +127,13 @@ function createOrder(body, store) {
   const order = {
     id,
     createdAt: new Date().toISOString(),
-    customer,
+    customer, hub, payment: "demo", whatsappStatus: "demo", trackingToken: crypto.randomUUID(),
+    freight: items.reduce((sum, line) => sum + line.quantity * hub.freight, 0),
     items,
     subtotal,
     total: subtotal,
     gift: gift ? { name: gift.name, description: gift.description } : null,
-    certificate: subtotal >= store.settings.certificateThreshold
-      ? { customerName: customer.name, orderId: id, issuedAt: new Date().toISOString() }
-      : null,
+    certificate: { customerName: customer.name, orderId: id, issuedAt: new Date().toISOString() },
   };
   store.orders.unshift(order);
   return order;
@@ -158,7 +147,7 @@ export async function demoFetch(requestUrl, init = {}) {
     if (pathname === "/api/health" && method === "GET") return jsonResponse({ status: "ok", mode: "browser-demo" });
     if (pathname === "/api/store" && method === "GET") {
       const store = readData(storeKey, initialStore);
-      return jsonResponse({ settings: store.settings, products: store.products, gifts: store.gifts });
+      return jsonResponse({ hubs: store.hubs.filter(h => h.active), paymentMode: "demo", products: store.products, gifts: store.gifts });
     }
     if (pathname === "/api/site" && method === "GET") {
       const site = readData(siteKey, emptySite);
@@ -192,6 +181,23 @@ export async function demoFetch(requestUrl, init = {}) {
     }
 
     const store = readData(storeKey, initialStore);
+    if (pathname.startsWith("/api/tracking/")) {
+      const order = store.orders.find(o => o.trackingToken === pathname.split("/").pop());
+      return jsonResponse({gc: order?.gc || ""});
+    }
+    if (pathname === "/api/admin/hubs" || pathname.startsWith("/api/admin/hubs/")) {
+      requireAdmin();
+      if (method === "GET") return jsonResponse(store.hubs);
+      const hub = editHub(store, method, pathname.split("/").pop(), requestBody(init), crypto.randomUUID());
+      writeData(storeKey, store);
+      return jsonResponse(hub);
+    }
+    if (pathname.startsWith("/api/admin/orders/") && pathname.endsWith("/tracking") && method === "PUT") {
+      requireAdmin();
+      const order = assignTracking(store, pathname.split("/")[4], requestBody(init));
+      writeData(storeKey, store);
+      return jsonResponse(order);
+    }
     if (pathname === "/api/admin/products" && method === "POST") {
       requireAdmin();
       const product = productFromBody(requestBody(init));
@@ -235,13 +241,6 @@ export async function demoFetch(requestUrl, init = {}) {
       store.gifts[index] = gift;
       writeData(storeKey, store);
       return jsonResponse(gift);
-    }
-    if (pathname === "/api/admin/settings" && method === "PUT") {
-      requireAdmin();
-      const body = requestBody(init);
-      store.settings = { certificateThreshold: requireWholeNumber(body.certificateThreshold, "Certificate minimum spend", 1) };
-      writeData(storeKey, store);
-      return jsonResponse(store.settings);
     }
     if (pathname === "/api/admin/site" && method === "GET") {
       requireAdmin();

@@ -1,3 +1,4 @@
+import { instagram } from "./company/links";
 import { useEffect, useState } from "react";
 
 const fields = [
@@ -11,7 +12,7 @@ export default function SiteEditor({ api }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    api("/api/admin/site").then(setSite).catch(error => setMessage(error.message));
+    api("/api/admin/site").then(data=>setSite({...data,contact:{...data.contact,instagram:data.contact.instagram || instagram}})).catch(error => setMessage(error.message));
   }, [api]);
   if (!site) return <p className="admin-tab-content">{message || "Loading homepage…"}</p>;
 
@@ -34,11 +35,11 @@ export default function SiteEditor({ api }) {
 
   return <form className="admin-tab-content site-editor" onSubmit={save}>
     <fieldset disabled={busy} style={{border:0, minWidth:0, padding:0}}>
-      <div className="admin-section-heading"><h2>Events &amp; news</h2><a href="/#updates" target="_blank" rel="noreferrer">View homepage ↗</a></div>
-      <p>Publish an event or article to show it on the homepage and its listing page. Unpublished entries stay in admin.</p>
+      <div className="admin-section-heading"><h2>Events, news &amp; articles</h2><a href="/#updates" target="_blank" rel="noreferrer">View homepage ↗</a></div>
+      <p>The three latest published entries appear on the homepage. Events have their own page. News and articles appear on the blog. Drafts stay private.</p>
       {site.posts.map((post, i) => <div className="admin-form" key={i}>
         <div className="field-grid">
-          <label>Category<select style={{padding:12}} value={post.type} onChange={e=>updatePost(i,{type:e.target.value})}><option value="event">Event</option><option value="news">News / blog</option></select></label>
+          <label>Category<select style={{padding:12}} value={post.type} onChange={e=>updatePost(i,{type:e.target.value})}><option value="event">Event</option><option value="news">News</option><option value="article">Article</option></select></label>
           <label>Date<input required type="date" value={post.date} onChange={e=>updatePost(i,{date:e.target.value})}/></label>
           <label className="field-full">Title<input required maxLength={140} value={post.title} onChange={e=>updatePost(i,{title:e.target.value})}/></label>
           <label className="field-full">Details<textarea required rows="5" maxLength={6000} value={post.body} onChange={e=>updatePost(i,{body:e.target.value})}/></label>
@@ -46,7 +47,12 @@ export default function SiteEditor({ api }) {
           <button className="button button-quiet" type="button" onClick={()=>{if (!post.title || window.confirm("Remove this entry when you save?")) edit({posts:site.posts.filter((_,j)=>j!==i)});}}>Remove</button>
         </div>
       </div>)}
-      <button className="button button-outline" style={{marginBlock:18}} type="button" onClick={()=>edit({posts:[...site.posts,{type:"event",date:new Date().toLocaleDateString("sv-SE"),title:"",body:"",published:false}]})}>+ Add event or article</button>
+      <div className="post-add">
+        {["event","news","article"].map(type=><button key={type} className="button button-outline" type="button"
+          onClick={()=>edit({posts:[...site.posts,{type,date:new Date().toLocaleDateString("sv-SE"),title:"",body:"",published:false}]})}>
+          + Add {type}
+        </button>)}
+      </div>
       <div className="admin-form"><h3>Main branch &amp; footer</h3>
         <p>One phone number serves the main branch, B2B, drumstick supply and exports. Blank fields stay hidden.</p>
         <div className="field-grid">{fields.map(([key,label,type])=><label key={key}>{label}<input type={type || "text"} maxLength={350} placeholder={type==="url"?"https://":""} value={site.contact[key] || ""} onChange={e=>edit({contact:{...site.contact,[key]:e.target.value}})}/></label>)}</div>

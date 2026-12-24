@@ -1,3 +1,5 @@
+import { initialHubs, editHub, parcelDetails, assignTracking } from "./parcel.js";
+import { paymentMode, authentic, gateway, sendConfirmation } from "./commerce.js";
 import { siteRoutes } from "./site.js";
 import express from "express";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
@@ -21,9 +23,7 @@ const adminSessions = new Map();
 const loginAttempts = new Map();
 
 const initialStore = {
-  settings: {
-    certificateThreshold: 2000,
-  },
+  hubs: initialHubs, pending: [],
   products: [
     {
       id: "ponni-raw",
@@ -120,14 +120,11 @@ async function loadStore() {
   try {
     const saved = await readFile(dataFile, "utf8");
     const parsed = JSON.parse(saved);
-    if (!parsed.settings || !Array.isArray(parsed.products) || !Array.isArray(parsed.gifts) || !Array.isArray(parsed.orders)) {
+    if (!Array.isArray(parsed.products) || !Array.isArray(parsed.gifts) || !Array.isArray(parsed.orders)) {
       throw new Error("The saved store data is missing required collections.");
     }
     const normalized = {
-      ...parsed,
-      settings: {
-        certificateThreshold: parsed.settings.certificateThreshold ?? initialStore.settings.certificateThreshold,
-      },
+      hubs: initialHubs, pending: [], ...parsed,
       orders: parsed.orders.map((order) => {
         if (!order.certificate) return order;
         const certificate = { ...order.certificate };
@@ -166,9 +163,7 @@ function updateStore(mutator) {
 
 function publicStore(data) {
   return {
-    settings: {
-      certificateThreshold: data.settings.certificateThreshold,
-    },
+    hubs: data.hubs.filter(hub => hub.active), paymentMode,
     products: data.products,
     gifts: data.gifts,
   };
@@ -245,7 +240,9 @@ function giftFromBody(body, existing = {}) {
 }
 
 app.use(siteRoutes(dataDirectory, adminOnly));
-app.use(express.json({ limit: "32kb" }));
+app.use(express.json({ limit: "32kb", verify(req, _res, buffer) {
+  if (req.path === "/api/razorpay/webhook") req.raw = buffer;
+} }));
 
 app.get("/api/health", (_request, response) => {
   response.json({ status: "ok" });
@@ -305,78 +302,140 @@ app.get("/api/admin/orders", (_request, response) => {
   response.json(store.orders);
 });
 
-app.post("/api/orders", async (request, response) => {
-  const customerInput = request.body?.customer ?? {};
-  const customer = {
-    name: requireText(customerInput.name, "Name", 100),
-    phone: requireText(customerInput.phone, "Phone number", 30),
-    address: requireText(customerInput.address, "Delivery address", 240),
-    email: typeof customerInput.email === "string" ? customerInput.email.trim() : "",
-  };
-  if (customer.email.length > 160) {
-    throw new HttpError(400, "Email address must be 160 characters or fewer.");
-  }
-  if (!/^[+()\d\s-]{7,30}$/.test(customer.phone)) {
-    throw new HttpError(400, "Enter a valid phone number.");
-  }
-  if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) {
-    throw new HttpError(400, "Enter a valid email address.");
-  }
-  if (!Array.isArray(request.body?.items) || request.body.items.length === 0 || request.body.items.length > 30) {
+app.get("/api/admin/hubs", (_req, res) => res.json(store.hubs));
+for (const method of ["post", "put", "delete"]) {
+  app[method](method === "post" ? "/api/admin/hubs" : "/api/admin/hubs/:id", async (req, res) => {
+    res.json(await updateStore(next => editHub(next, req.method, req.params.id, req.body, randomUUID())));
+  });
+}
+app.put("/api/admin/orders/:id/tracking", async (req, res) => {
+  res.json(await updateStore(next => assignTracking(next, req.params.id, req.body)));
+});
+app.get("/api/tracking/:token", (req, res) => {
+  const order = store.orders.find(o => o.trackingToken === req.params.token);
+  if (!order) throw new HttpError(404, "Order not found.");
+  res.set("Cache-Control", "no-store").json({gc: order.gc || ""});
+});
+
+function quote(next, body) {
+  const {customer, hub} = parcelDetails(next, body);
+  if (!Array.isArray(body?.items) || body.items.length === 0 || body.items.length > 30) {
     throw new HttpError(400, "Add at least one rice pack before placing your order.");
   }
 
-  const order = await updateStore((next) => {
-    const lines = request.body.items.map((item) => {
-      if (!item || typeof item !== "object") {
-        throw new HttpError(400, "Each order item must include a rice pack and quantity.");
-      }
-      const product = next.products.find((candidate) => candidate.id === item.productId);
-      const quantity = requireWholeNumber(item.quantity, "Quantity", { minimum: 1, maximum: 100 });
-      if (!product) {
-        throw new HttpError(400, "One of the selected rice packs is no longer available.");
-      }
-      if (product.stock < quantity) {
-        throw new HttpError(400, `Only ${product.stock} ${product.weight} pack(s) of ${product.name} are in stock.`);
-      }
-      product.stock -= quantity;
-      return {
-        productId: product.id,
-        name: product.name,
-        weight: product.weight,
-        quantity,
-        unitPrice: product.price,
-        lineTotal: product.price * quantity,
-      };
-    });
-    const subtotal = lines.reduce((total, line) => total + line.lineTotal, 0);
-    const gift = next.gifts
-      .filter((candidate) => candidate.active && subtotal >= candidate.minimumSpend)
-      .sort((left, right) => right.minimumSpend - left.minimumSpend)[0] ?? null;
-    const certificateEligible = subtotal >= next.settings.certificateThreshold;
-    const createdOrder = {
-      id: `UR-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 5).toUpperCase()}`,
-      createdAt: new Date().toISOString(),
-      customer,
-      items: lines,
-      subtotal,
-      total: subtotal,
-      gift: gift ? { name: gift.name, description: gift.description } : null,
-      certificate: certificateEligible
-        ? {
-            customerName: customer.name,
-            orderId: null,
-            issuedAt: new Date().toISOString(),
-          }
-        : null,
-    };
-    if (createdOrder.certificate) {
-      createdOrder.certificate.orderId = createdOrder.id;
+  const counts = new Map();
+  const lines = body.items.map((item) => {
+    if (!item || typeof item !== "object") {
+      throw new HttpError(400, "Each order item must include a rice pack and quantity.");
     }
-    next.orders.unshift(createdOrder);
-    return createdOrder;
+    const product = next.products.find((candidate) => candidate.id === item.productId);
+    const quantity = requireWholeNumber(item.quantity, "Quantity", { minimum: 1, maximum: 100 });
+    if (!product) {
+      throw new HttpError(400, "One of the selected rice packs is no longer available.");
+    }
+    counts.set(item.productId, (counts.get(item.productId) || 0) + quantity);
+    if (product.stock < counts.get(item.productId)) {
+      throw new HttpError(400, `Only ${product.stock} ${product.weight} pack(s) of ${product.name} are in stock.`);
+    }
+
+    return {
+      productId: product.id,
+      name: product.name,
+      weight: product.weight,
+      quantity,
+      unitPrice: product.price,
+      lineTotal: product.price * quantity,
+    };
   });
-  response.status(201).json(order);
+  const subtotal = lines.reduce((total, line) => total + line.lineTotal, 0);
+  const gift = next.gifts
+    .filter((candidate) => candidate.active && subtotal >= candidate.minimumSpend)
+    .sort((left, right) => right.minimumSpend - left.minimumSpend)[0] ?? null;
+  if (subtotal !== body.subtotal) throw new HttpError(409, "Prices changed. Please reopen your basket.");
+  return {
+    customer, hub, items: lines, subtotal, total: subtotal,
+    freight: lines.reduce((sum, line) => sum + line.quantity * hub.freight, 0),
+    gift: gift ? { name: gift.name, description: gift.description } : null,
+  };
+}
+
+function complete(next, draft, payment) {
+  const id = `UR-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 5).toUpperCase()}`;
+  const createdAt = new Date().toISOString();
+  const order = { ...draft, id, createdAt, payment, trackingToken: randomUUID(),
+    whatsappStatus: draft.customer.whatsapp ? "pending" : "declined",
+    certificate: { customerName: draft.customer.name, orderId: id, issuedAt: createdAt } };
+  for (const line of draft.items) {
+    const product = next.products.find(p => p.id === line.productId);
+    // Never lose a captured payment if inventory changed during hosted checkout.
+    if (!product || product.stock < line.quantity) order.stockReview = true;
+    if (product) product.stock = Math.max(0, product.stock - line.quantity);
+  }
+  next.orders.unshift(order);
+  return order;
+}
+
+async function notify(order) {
+  const status = await sendConfirmation(order);
+  return updateStore(next => {
+    const saved = next.orders.find(o => o.id === order.id);
+    saved.whatsappStatus = status;
+    return saved;
+  });
+}
+
+app.post("/api/orders", async (req, res) => {
+  if (paymentMode !== "demo") throw new HttpError(403, "Online payment is required.");
+  const order = await updateStore(next => complete(next, quote(next, req.body), "demo"));
+  res.status(201).json(await notify(order));
+});
+
+app.post("/api/payment/start", async (req, res) => {
+  if (paymentMode !== "razorpay") throw new HttpError(503, "Online payments are not configured.");
+  const draft = quote(store, req.body);
+  const amount = draft.total * 100;
+  const gatewayOrder = await gateway("orders", { amount, currency: "INR", receipt: randomUUID() });
+  await updateStore(next => {
+    next.pending = next.pending.filter(p => p.started > Date.now() - 7 * 86400000);
+    next.pending.push({gatewayId: gatewayOrder.id, started: Date.now(), draft});
+  });
+  res.json({key: process.env.RAZORPAY_KEY_ID, order_id: gatewayOrder.id, amount, currency: "INR"});
+});
+
+async function settle(payment) {
+  const result = await updateStore(next => {
+    const existing = next.orders.find(o => o.gatewayId === payment.order_id);
+    if (existing) return {order: existing};
+    const pending = next.pending.find(p => p.gatewayId === payment.order_id);
+    if (!pending || payment.status !== "captured" || payment.currency !== "INR" ||
+        payment.amount !== pending.draft.total * 100) {
+      throw new HttpError(409, "Payment is not confirmed yet. If debited, contact us with your payment ID before retrying.");
+    }
+    next.pending.splice(next.pending.indexOf(pending), 1);
+    const order = complete(next, {...pending.draft, gatewayId: pending.gatewayId, paymentId: payment.id}, "razorpay");
+    return {order, fresh: true};
+  });
+  if (result.fresh) notify(result.order).catch(error => console.error("Notification status update failed", error.message));
+  return result.order;
+}
+
+app.post("/api/payment/verify", async (req, res) => {
+  const {razorpay_order_id: id, razorpay_payment_id: pid, razorpay_signature: signature} = req.body;
+  if (paymentMode !== "razorpay" || !/^pay_\w+$/.test(pid) || !authentic(id + "|" + pid, signature)) {
+    throw new HttpError(400, "Cannot verify payment.");
+  }
+  const payment = await gateway("payments/" + pid);
+  if (payment.order_id !== id || payment.id !== pid) throw new HttpError(400, "Payment mismatch.");
+  res.json(await settle(payment));
+});
+app.post("/api/razorpay/webhook", async (req, res) => {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!secret || !req.raw || !authentic(req.raw, req.get("x-razorpay-signature"), secret)) throw new HttpError(403, "Invalid webhook.");
+  if (req.body.event === "payment.captured") {
+    const payment = req.body.payload.payment.entity;
+    if (store.pending.some(p => p.gatewayId === payment.order_id)) await settle(payment);
+  }
+  res.sendStatus(204);
 });
 
 app.post("/api/admin/products", async (request, response) => {
@@ -441,21 +500,8 @@ app.delete("/api/admin/gifts/:id", async (request, response) => {
   response.status(204).end();
 });
 
-app.put("/api/admin/settings", async (request, response) => {
-  const settings = {
-    certificateThreshold: requireWholeNumber(request.body?.certificateThreshold, "Certificate minimum spend", {
-      minimum: 1,
-      maximum: 1000000,
-    }),
-  };
-  await updateStore((next) => {
-    next.settings = settings;
-  });
-  response.json(settings);
-});
-
 app.use((error, _request, response, _next) => {
-  if (error instanceof HttpError) {
+  if (error instanceof HttpError || error.parcelError) {
     response.status(error.status).json({ error: error.message });
     return;
   }
@@ -468,6 +514,6 @@ app.use((error, _request, response, _next) => {
 });
 
 store = await loadStore();
-app.listen(port, () => {
+export const server = app.listen(port, () => {
   console.log(`Ulavan Rice API listening on http://localhost:${port}`);
 });

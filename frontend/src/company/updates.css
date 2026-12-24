@@ -40,3 +40,15 @@
   .growers-promise {padding-bottom:30vw;}
   .site-footer .footer-bottom .container {justify-content:center;text-align:center;}
 }
+
+.branch-strip { display:flex; align-items:center; flex-wrap:wrap; gap:24px; padding:28px 5%; border-bottom:1px solid #ffffff38; }
+.branch-strip [data-branch] { padding:0; border:0; justify-content:flex-start; gap:24px clamp(28px,4vw,80px); flex:1 1 480px; }
+.branch-strip [data-social]:not([hidden]) { display:flex; gap:10px; margin-left:auto; }
+.branch-strip [data-social] a { display:grid; place-items:center; width:44px; height:44px; border:1px solid #ffdfbc80; border-radius:50%; color:#ffe4c9; transition:background .2s,color .2s; }
+.branch-strip [data-social] a:is(:hover,:focus-visible) { color:#713020; background:#ffdfbc; }
+@media(max-width:640px) {
+  .branch-strip { align-items:start; gap:16px; }
+  .branch-strip [data-branch] { flex:1 1 175px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px; }
+  .branch-strip strong { font-size:15px; }
+  .branch-strip [data-social]:not([hidden]) { flex-direction:column; }
+}

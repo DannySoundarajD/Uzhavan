@@ -74,47 +74,85 @@
 .value-video-dialog::backdrop { background: rgba(22,13,10,.78); }
 .value-video-dialog iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 .value-video-dialog button { position: absolute; top: 8px; right: 14px; border: 0; background: transparent; color: white; font-size: 30px; cursor: pointer; }
-/* The accordion shares the hero's gutters. */
+/* Homepage field illustrations */
+.field-corners { position: fixed; inset: auto 0 0; z-index: 12; pointer-events: none; user-select: none; }
+.field-farmer, .field-paddy { position: absolute; height: auto; bottom: 0; }
+.field-farmer { right: 0; width: clamp(68px, 10vw, 190px); overflow: visible; transform: translateY(3%) scaleX(-1); }
+.field-paddy { left: 0; width: clamp(48px, 8vw, 150px); overflow: visible; }
+.field-arm { transform-origin: 374px 335px; }
+.field-grains { fill: #ffd36a; stroke: #945516; stroke-width: 2; }
+.field-grains ellipse { opacity: 0; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .field-farmer { animation: farmerArrival 1s ease-out both; }
+  .field-corners { --harvest-cycle: 3s; }
+  .field-paddy { animation: cropArrival .8s ease-out .2s both; }
+  .paddy-stems { transform-origin: 12px 426px; animation: fieldBreeze var(--harvest-cycle) ease-in-out 1s infinite; }
+  .paddy-top { transform-origin: 92px 130px; animation: tipSway var(--harvest-cycle) ease-in-out 1.1s infinite; }
+  .paddy-low { transform-origin: 73px 300px; animation: heavySway var(--harvest-cycle) ease-in-out 1.19s infinite; }
+  .field-arm { animation: liftSheaf var(--harvest-cycle) ease-in-out 1s infinite; }
+  .field-grains ellipse { animation: dropRice var(--harvest-cycle) ease-in 1.62s infinite; }
+  .field-grains ellipse:nth-child(2) { animation-delay: 1.76s; --drift: 105px; }
+  .field-grains ellipse:nth-child(3) { animation-delay: 1.68s; --drift: 162px; }
+  .field-grains ellipse:nth-child(4) { animation-delay: 1.83s; --drift: 66px; }
+  .field-paddy ellipse:nth-child(odd) { --fall: 410px; }
+  .field-paddy ellipse:nth-child(even) { --fall: 190px; }
+  @keyframes farmerArrival { from { translate: 60% 100%; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+  @keyframes cropArrival { from { transform: translateY(105%); } to { transform: none; } }
+  @keyframes fieldBreeze {
+    0%, 78%, 100% { transform: skewX(0); }
+    22% { transform: skewX(-1.65deg); }
+    43% { transform: skewX(.62deg); }
+    62% { transform: skewX(-.26deg); }
+  }
+  @keyframes tipSway {
+    0%, 73%, 100% { transform: rotate(0); }
+    21% { transform: rotate(4deg); }
+    40% { transform: rotate(-2deg); }
+    57% { transform: rotate(.75deg); }
+  }
+  @keyframes heavySway {
+    0%, 71%, 100% { transform: rotate(0); }
+    24% { transform: rotate(3.6deg); }
+    45% { transform: rotate(-1.5deg); }
+    61% { transform: rotate(.55deg); }
+  }
+  @keyframes liftSheaf {
+    0%, 74%, 100% { transform: rotate(0); }
+    20% { transform: rotate(-23deg); }
+    30% { transform: rotate(-15deg); }
+    38% { transform: rotate(-18deg); }
+    64% { transform: rotate(1deg); }
+  }
+  @keyframes dropRice {
+    0% { opacity: 0; transform: none; }
+    4%, 21.2% { opacity: 1; }
+    26.66%, 100% { transform: translate(var(--drift, 128px), var(--fall, 260px)) rotate(245deg); opacity: 0; }
+  }
+}
 .front-page .hero-section { padding-bottom: 0; }
-.front-page .values-section {
-  background: linear-gradient(#fcf6f0, #fff 64px);
-  padding: clamp(16px, 2vw, 32px) 0 clamp(26px, 3vw, 48px);
+.front-page .values-section { padding: clamp(18px, 2vw, 36px) 0; background: #fcf8f1; }
+#values .container {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(12px, 1.15vw, 22px); max-width: 1800px;
 }
-.value-item { border-bottom: 1px solid #e6d9cf; }
-.value-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 0;
-  gap: 12px;
-  font-size: clamp(16px, 1.24vw, 19px);
-  font-weight: 500;
-  color: var(--text-dark);
-  cursor: pointer;
-  list-style: none;
+.value-item {
+  padding: clamp(16px, 1.5vw, 28px); border-radius: 18px; background: #fff;
+  border: 1px solid #eaded0; display: flex; flex-direction: column;
 }
-.value-summary::-webkit-details-marker { display: none; }
-.value-summary::after {
-  content: "";
-  flex: 0 0 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #f8eee7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%238c3d2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat;
-  transition: transform .23s ease, background-color .23s ease;
-}
-.value-summary:hover, .value-item[open] summary { color: var(--green-mid); }
-.value-summary:hover::after { background-color: #efdbcd; }
-.value-item[open] summary::after { transform: rotate(180deg); background-color: #efdaca; }
-.value-summary:focus-visible { outline: 2px solid var(--green-mid); outline-offset: 2px; }
-.commitment-copy { max-width: 70ch; padding: 0 0 20px; line-height: 1.6; color: var(--text-dark); }
-.commitment-copy .value-text { margin: 4px 0 0; font-size: 16px; font-weight: 400; color: var(--text-body); line-height: 1.6; }
-.value-action { display: inline-block; margin-top: 14px; padding: 11px 18px; border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; background: var(--green-mid); color: white; cursor: pointer; }
-.value-action:hover { background: var(--green); color: white; }
+.value-item:nth-child(even) { background: #f5ede2; }
+.value-item:nth-child(4) { background: #ecf1e5; border-color: #dce4d4; }
+.value-item svg { width: 28px; height: 28px; fill: none; stroke: #984129; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.value-summary { margin: 16px 0 10px; color: #803624; font-size: clamp(17px, 1.32vw, 24px); line-height: 1.25; }
+.commitment-copy { display: flex; flex-direction: column; flex: 1; font-size: clamp(14px, 1vw, 17px); line-height: 1.55; color: var(--text-dark); }
+.commitment-copy .value-text { margin: 6px 0 0; font: inherit; color: var(--text-body); }
+.value-actions { margin-top: auto; padding-top: 14px; }
+.value-action { display: inline-block; border: 0; padding: 5px 0; background: none; font: inherit; font-weight: 600; color: #873720; cursor: pointer; }
+.value-action:hover { text-decoration: underline; text-underline-offset: 4px; }
 .value-video-dialog { margin: auto; max-height: 95dvh; }
 .value-video-dialog iframe { max-height: calc(95dvh - 60px); }
-@media (prefers-reduced-motion: no-preference) {
-  .value-item[open] .commitment-copy { animation: revealCommitment .22s ease-out; }
-  @keyframes revealCommitment { from { opacity: 0; transform: translateY(-4px); } }
+@media (max-width: 1150px) {
+  #values .container { width: 100%; grid-auto-columns: min(80vw, 286px); overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: 5vw; scroll-padding-inline: 5vw; scrollbar-width: thin; }
+  .value-item { scroll-snap-align: start; }
 }
 body:has(.harvest-invite[open]) { overflow: hidden; }
 .harvest-invite {
@@ -189,3 +227,5 @@ body:has(.harvest-invite[open]) { overflow: hidden; }
   .mill-copy .mill-pledge { padding-right: 78px; }
 }
 
+#primary-menu a[aria-current] { position:relative; }
+.nav-marker { position:absolute; left:calc(50% - 13px); bottom:1px; width:26px; height:3px; border-radius:100%; background:#a74c30; pointer-events:none; }

@@ -5,6 +5,24 @@
 export function mountTheme() {
 	'use strict';
 
+	const field = document.querySelector('.field-corners');
+	if (field) {
+		const arm = field.querySelector('.field-arm');
+		let lastScroll = window.scrollY;
+		window.addEventListener('scroll', () => {
+			if (Math.abs(window.scrollY - lastScroll) < 24) return;
+			lastScroll = window.scrollY;
+			// Advance the idle part of the loop only after both grain heads settle.
+			const lift = arm.getAnimations().find(animation => animation.animationName === 'liftSheaf');
+			const progress = lift?.effect.getComputedTiming().progress;
+			if (progress == null || progress < 0.8) return;
+			const advance = (1 - progress) * lift.effect.getTiming().duration;
+			for (const animation of field.getAnimations({ subtree: true })) {
+				if (animation.effect.getTiming().iterations === Infinity) animation.currentTime += advance;
+			}
+		}, { passive: true });
+	}
+
 	/* ── Sticky Header ── */
 	const header = document.getElementById('masthead');
 	if (header) {
@@ -679,13 +697,24 @@ export function mountTheme() {
 			renderPagination(totalPages);
 		}
 
+		const toggle = document.querySelector('.ps-toggle');
+		toggle.addEventListener('click', () => {
+			toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+		});
 		catBtns.forEach(function (btn) {
+			btn.setAttribute('aria-pressed', String(btn.classList.contains('is-active')));
 			btn.addEventListener('click', function () {
 				activeCat = btn.getAttribute('data-cat') || 'all';
-				catBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+				catBtns.forEach(function (b) {
+					b.classList.toggle('is-active', b === btn);
+					b.setAttribute('aria-pressed', String(b === btn));
+				});
+				toggle.querySelector('span').textContent = btn.textContent;
+				toggle.setAttribute('aria-expanded', 'false');
 				currentPage = 1;
 				render();
-				scrollToToolbar();
+				if (toggle.offsetWidth) toggle.focus({preventScroll:true});
+				else scrollToToolbar();
 			});
 		});
 

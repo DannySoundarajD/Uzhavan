@@ -987,26 +987,25 @@ span.dash-white        { background: var(--white); }
 /* ============================================================
    PRODUCTS PAGE: CATEGORY (milling / cooking method specs)
    ============================================================ */
-.rc-section { padding-bottom: 12px; background: var(--white); }
-.rc-section .rc-container { border-top: 1px solid #DDDDDD; padding-top: 48px; }
+.rc-section { padding-bottom: 52px; background: #fbf4ea; scroll-margin-top:var(--header-h,84px); }
+.rc-section .rc-container { padding-top: 48px; }
 .rc-head { text-align: center; max-width: 720px; margin: 0 auto 48px; }
 .rc-head .section-title { margin-bottom: 10px; }
-.rc-sub { font-size: 16px; color: var(--gray-500); line-height: 1.6; }
+.rc-sub { font-size: 16px; color: var(--text-body); line-height: 1.6; }
 
 .rc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 
 .rc-card {
 	--rc-accent: var(--green-mid);
-	--rc-accent-bg: var(--green-pale);
-	background: var(--white);
-	border: 1.5px solid var(--rc-accent);
+	--rc-accent-bg: #f6e5d5;
+	background: #fffdfa;
+	border: 1px solid #e4cdb8;
 	border-radius: 16px;
-	padding: 24px;
+	padding: clamp(16px, 1.6vw, 24px);
+	box-shadow: 0 8px 24px #71302008;
 }
-.rc-card.rc-teal { --rc-accent: #0E9488; --rc-accent-bg: #E3F2F0; }
-.rc-card.rc-pink { --rc-accent: #C2255C; --rc-accent-bg: #FBE7EE; }
 
-.rc-card-head { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--gray-200); }
+.rc-card-head { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #ead8c7; }
 .rc-icon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: var(--rc-accent-bg); color: var(--rc-accent); display: flex; align-items: center; justify-content: center; }
 .rc-card-title { font-size: 17px; font-weight: 700; color: var(--text-dark); }
 
@@ -1032,7 +1031,7 @@ span.dash-white        { background: var(--white); }
 	.rc-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {
-	.rc-section { padding: 48px 0; }
+	.rc-section { padding: 0 0 48px; }
 	.rc-grid { grid-template-columns: 1fr; }
 	.philosophy-text { font-size: 19px; line-height: 1.5; }
 }

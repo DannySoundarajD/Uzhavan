@@ -17,7 +17,17 @@
 .branch-openings { text-align: center; background: #fcf8f1; }
 .opening-photos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr)); gap: 18px; align-items: center; margin-top: 32px; }
 .opening-photos img { width: 100%; height: auto; display: block; }
-.founders-story { text-align: center; background: #f5e9db; }
+.founders-story { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); align-items:center; gap:clamp(30px,6vw,94px); background:#fbf3e8; }
+.founders-story figure { margin:0; position:relative; }
+.founders-story figure::before { content:""; position:absolute; inset:12px -12px -12px 12px; border:1px solid #c99560; border-radius:22px; }
+.founders-story img { display:block; width:100%; height:auto; border-radius:22px; position:relative; }
+.founders-story h3 { margin:24px 0 5px; color:#8c3d2b; font-size:clamp(22px,2.1vw,34px); font-weight:600; }
+.founders-origin { display:block; font-size:12px; color:#8c3d2b; font-weight:600; letter-spacing:.14em; text-transform:uppercase; margin-bottom:14px; }
+.founders-story .founders-pledge { border-left:3px solid #b05e38; padding-left:18px; color:#803824; }
+@media (max-width:760px) {
+  .founders-story { grid-template-columns:1fr; }
+  .founders-story figure { width:min(90%,360px); margin:auto; }
+}
 .founders-story p { max-width: 740px; margin: 18px auto 0; text-wrap: pretty; }
 @media (max-width: 760px) {
   .purpose-copy { grid-template-columns: 1fr; gap: 16px; }

@@ -1,3 +1,4 @@
+import { Tracking } from "./ParcelCheckout";
 import { useLayoutEffect, useRef, useState } from "react";
 import { TiedSack } from "./BasketDelivery";
 import "./Account.css";
@@ -181,8 +182,7 @@ export default function Account({ account, update, orders, store, money, basketT
       <div className="account-between"><strong>{order.id}</strong><strong>{money(order.total)}</strong></div>
       <p>{new Date(order.createdAt).toLocaleDateString("en-IN")} · {order.items.map(line => `${line.quantity} × ${line.name}`).join(", ")}</p>
       <details className="order-progress"><summary>Track order</summary>
-        <ol><li>Order placed</li><li>Packing</li><li>Out for delivery</li><li>Delivered</li></ol>
-        <small>Demo tracking. Live updates are unavailable.</small>
+        <Tracking token={order.trackingToken}/>
       </details>
       <div className="account-actions"><button onClick={() => exit(() => onBill(order))}>View bill</button><button onClick={() => setNotice(onReorder(order.items))}>Buy again</button>
         {order.certificate && <button onClick={() => exit(() => onBill(order, true))}>Certificate</button>}
@@ -270,7 +270,7 @@ export default function Account({ account, update, orders, store, money, basketT
               <div className="account-between"><strong>{gift.name}</strong><span>{money(gift.minimumSpend)}</span></div>
               <progress value={Math.min(basketTotal,gift.minimumSpend)} max={gift.minimumSpend || 1} aria-label={gift.name} />
               <p>{gift.description}</p></article>)}
-            <p>Only the highest qualifying gift is included. Orders from {money(store.settings.certificateThreshold)} also earn a farmer-welfare certificate.</p>
+            <p>Only the highest qualifying gift is included. Every order earns a farmer-welfare certificate.</p>
             <button className="button button-primary" onClick={() => exit(onShop)}>Shop rice</button>
           </>}
           {page === "preferences" && <>

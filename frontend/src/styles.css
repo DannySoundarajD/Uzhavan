@@ -936,3 +936,62 @@ body:has(.cart-dialog) { overflow: hidden; }
   .cart-line-copy small { font-size: 12px; }
   .quantity-control button { width: 36px; }
 }
+
+/* MSS counter checkout, also loaded inside the homepage basket's shadow root. */
+.cart-dialog.parcel-dialog { width:min(100%,1040px); max-width:100%; border-radius:20px; padding:clamp(16px,2.4vw,32px); }
+.parcel { font: 14px/1.5 "DM Sans", sans-serif; color:#39251d; min-width:0; }
+.parcel p { margin:8px 0 16px; line-height:1.55; color:#65534a; overflow-wrap:anywhere; }
+.parcel h3 { margin:20px 0 10px; font:600 19px/1.25 "DM Sans",sans-serif; }
+.parcel h3:first-child { margin-top:0; }
+.parcel-steps { display:flex; gap:10px; margin-bottom:22px; }
+.parcel-steps strong { flex:1; padding:0 0 12px; border-bottom:3px solid #e8ded0; color:#79675d; font-size:14px; }
+.parcel-steps [aria-current] { border-color:#953e28; color:#8c3825; }
+.parcel-layout { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(250px,1fr); gap:clamp(16px,3vw,36px); align-items:start; }
+.parcel-intro, .parcel aside div, .hub-admin, .dispatch { display:flex; align-items:center; gap:10px; justify-content:space-between; }
+.parcel-intro { flex-wrap:wrap; font-size:17px; }
+.parcel-intro span { background:#e7efdc; color:#355231; font-size:12px; font-weight:700; padding:5px 10px; border-radius:20px; }
+.parcel-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:12px 0; align-items:end; }
+.parcel label { display:grid; gap:5px; min-width:0; font-size:13px; font-weight:600; }
+.parcel input:not([type=checkbox],[type=radio]), .parcel select, .parcel .locate, .dispatch input {
+  width:100%; min-width:0; padding:10px 12px; min-height:44px; font:inherit; font-size:15px; color:#432b20; border:1px solid #d9caba; border-radius:9px; background:white;
+}
+.parcel .locate { cursor:pointer; color:#8b3926; font-weight:600; background:#fff6ed; border-color:#bc8a72; }
+.parcel .locate:hover { background:#f7e3d5; }
+.parcel [role=status]:not(:empty) { margin-top:10px; color:#4e603b; }
+.hub-list { margin-top:12px; max-height:232px; overflow-y:auto; overscroll-behavior:contain; display:grid; gap:7px; padding:1px; }
+.hub-list label { grid-template-columns:auto 1fr auto; align-items:center; padding:12px; gap:10px; cursor:pointer; background:#fff; border:1px solid #e3d7c8; border-radius:10px; }
+.hub-list .chosen { background:#fcf0e5; border-color:#a34a32; }
+.hub-list b { color:#89351f; font-size:12px; }
+.parcel small, .mss-track small { display:block; margin-top:3px; color:#67564c; font-size:13px; font-weight:400; line-height:1.45; }
+.parcel input:is([type=checkbox],[type=radio]) { width:17px; height:17px; accent-color:#8c3825; margin:0; }
+.parcel .wa-opt { grid-template-columns:auto 1fr; gap:9px; margin:18px 0; font-weight:500; }
+.parcel aside { padding:20px; border-radius:15px; background:#f3e9db; position:sticky; top:0; overflow-wrap:anywhere; }
+.parcel aside div { border-bottom:1px solid #deccbb; padding:12px 0; align-items:start; }
+.parcel .parcel-total { font-size:18px; font-weight:600; color:#813322; }
+.parcel aside p { margin:14px 0; }
+.parcel a,.mss-track a { color:#873722; text-decoration:underline; text-underline-offset:3px; font-weight:600; }
+.parcel .dialog-actions { margin-top:18px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.parcel .dialog-actions button { min-height:46px; font-size:14px; }
+.hub-admin,.dispatch { padding-block:12px; border-top:1px solid #e5d9cb; flex-wrap:wrap; overflow-wrap:anywhere; }
+.hub-admin span, .dispatch span { flex:1 1 240px; }
+.dispatch { grid-column:1/-1; width:100%; font-size:14px; }
+.dispatch input { width:180px; }
+@media(max-width:760px) {
+  .overlay:has(.parcel-dialog) { padding:8px; grid-template-columns:minmax(0,1fr); }
+  .cart-dialog.parcel-dialog { max-height:95dvh; }
+  .parcel-layout { grid-template-columns:minmax(0,1fr); }
+  .parcel aside { position:static; }
+  .parcel-steps strong { font-size:13px; }
+  .parcel input:not([type=checkbox],[type=radio]),.parcel select { font-size:16px; }
+  .parcel .locate { font-size:13px; padding:7px 4px; }
+}
+@media(max-width:500px) {
+  .parcel-fields { grid-template-columns:minmax(0,1fr); }
+  .hub-list label { grid-template-columns:auto 1fr; }
+  .hub-list b { grid-column:2; }
+  .parcel .dialog-actions button { width:100%; }
+  .parcel .dialog-actions .button-primary { order:-1; }
+}
+.parcel .parcel-tariff { padding:12px 14px; border-radius:10px; background:#f4e5cf; color:#713821; }
+
+.post-add { display:flex; flex-wrap:wrap; gap:10px; margin-block:18px; }

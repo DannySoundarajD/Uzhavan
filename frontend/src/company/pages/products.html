@@ -66,7 +66,10 @@
 
 <aside class="products-sidebar">
 <h4 class="ps-heading">Category</h4>
-<div class="ps-cats js-cat-filter">
+<button type="button" class="ps-toggle" aria-expanded="false" aria-controls="rice-categories">
+  Category <span>All</span>
+</button>
+<div class="ps-cats js-cat-filter" id="rice-categories">
 <button class="ps-cat is-active" data-cat="all" type="button">All</button>
 <button class="ps-cat" data-cat="boiled-rice" type="button">Boiled Rice</button>
 <button class="ps-cat" data-cat="idli-rice" type="button">Idli Rice</button>
@@ -1261,7 +1264,7 @@
 </div>
 </section>
 
-<section class="rc-section">
+<section class="rc-section" id="milling">
 <div class="container rc-container">
 <div class="rc-head">
 <p class="section-eyebrow green"><span class="eyebrow-dash"></span> CATEGORY <span class="eyebrow-dash"></span></p>
@@ -1269,9 +1272,9 @@
 <p class="rc-sub">Every grade is milled to a controlled moisture band, so aroma, texture, and cook time stay predictable across every batch you receive.</p>
 </div>
 <div class="rc-grid">
-<article class="rc-card rc-green">
+<article class="rc-card">
 <div class="rc-card-head">
-<span class="rc-icon"><svg fill="none" height="15" viewbox="0 0 9 15" width="9" xmlns="http://www.w3.org/2000/svg"> <path d="M4.33398 0.833008C6.83398 2.91634 7.83398 5.49967 7.83398 8.33301C7.83398 11.1663 6.66732 13.333 4.33398 13.333C2.00065 13.333 0.833984 11.1663 0.833984 8.33301C0.833984 5.49967 1.83398 2.91634 4.33398 0.833008Z" stroke="#007C36" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.66667"></path> </svg></span>
+<span class="rc-icon"><svg fill="none" height="15" viewbox="0 0 9 15" width="9" xmlns="http://www.w3.org/2000/svg"> <path d="M4.33398 0.833008C6.83398 2.91634 7.83398 5.49967 7.83398 8.33301C7.83398 11.1663 6.66732 13.333 4.33398 13.333C2.00065 13.333 0.833984 11.1663 0.833984 8.33301C0.833984 5.49967 1.83398 2.91634 4.33398 0.833008Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.66667"></path> </svg></span>
 <h3 class="rc-card-title">Boiled Rice</h3>
 </div>
 <div class="rc-row">
@@ -1292,9 +1295,9 @@
 <span class="rc-value">1: 2.5 Water Ratio with 3 whistle</span>
 </div>
 </article>
-<article class="rc-card rc-teal">
+<article class="rc-card">
 <div class="rc-card-head">
-<span class="rc-icon"><svg fill="none" height="16" viewbox="0 0 12 16" width="12" xmlns="http://www.w3.org/2000/svg"> <path d="M5.59961 0.599609C8.93294 4.76628 10.5996 7.26628 10.5996 9.76628C10.5996 11.0924 10.0728 12.3641 9.13514 13.3018C8.19746 14.2395 6.92569 14.7663 5.59961 14.7663C4.27353 14.7663 3.00176 14.2395 2.06408 13.3018C1.12639 12.3641 0.599609 11.0924 0.599609 9.76628C0.599609 7.26628 2.26628 4.76628 5.59961 0.599609Z" stroke="#008D87" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path> </svg> </span>
+<span class="rc-icon"><svg fill="none" height="16" viewbox="0 0 12 16" width="12" xmlns="http://www.w3.org/2000/svg"> <path d="M5.59961 0.599609C8.93294 4.76628 10.5996 7.26628 10.5996 9.76628C10.5996 11.0924 10.0728 12.3641 9.13514 13.3018C8.19746 14.2395 6.92569 14.7663 5.59961 14.7663C4.27353 14.7663 3.00176 14.2395 2.06408 13.3018C1.12639 12.3641 0.599609 11.0924 0.599609 9.76628C0.599609 7.26628 2.26628 4.76628 5.59961 0.599609Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path> </svg> </span>
 <h3 class="rc-card-title">Raw Rice</h3>
 </div>
 <div class="rc-row">
@@ -1315,9 +1318,9 @@
 <span class="rc-value">1: 2 Water Ratio with 3 whistle</span>
 </div>
 </article>
-<article class="rc-card rc-green">
+<article class="rc-card">
 <div class="rc-card-head">
-<span class="rc-icon"><svg fill="none" height="10" viewbox="0 0 19 10" width="19" xmlns="http://www.w3.org/2000/svg"> <path d="M0.699219 9.03353C0.699219 6.82339 1.57719 4.70377 3.14 3.14097C4.7028 1.57817 6.82241 0.700195 9.03255 0.700195C11.2427 0.700195 13.3623 1.57817 14.9251 3.14097C16.4879 4.70377 17.3659 6.82339 17.3659 9.03353M9.03255 9.03353L13.7201 5.3877" stroke="#00915B" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"></path> </svg> </span>
+<span class="rc-icon"><svg fill="none" height="10" viewbox="0 0 19 10" width="19" xmlns="http://www.w3.org/2000/svg"> <path d="M0.699219 9.03353C0.699219 6.82339 1.57719 4.70377 3.14 3.14097C4.7028 1.57817 6.82241 0.700195 9.03255 0.700195C11.2427 0.700195 13.3623 1.57817 14.9251 3.14097C16.4879 4.70377 17.3659 6.82339 17.3659 9.03353M9.03255 9.03353L13.7201 5.3877" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"></path> </svg> </span>
 <h3 class="rc-card-title">Steam Rice</h3>
 </div>
 <div class="rc-row">
@@ -1338,9 +1341,9 @@
 <span class="rc-value">1: 2 Water Ratio with 3 whistle</span>
 </div>
 </article>
-<article class="rc-card rc-pink">
+<article class="rc-card">
 <div class="rc-card-head">
-<span class="rc-icon"><svg fill="none" height="14" viewbox="0 0 14 14" width="14" xmlns="http://www.w3.org/2000/svg"> <path d="M6.84961 0.599609L8.43294 5.26628L13.0996 6.43294L8.43294 8.01628L6.84961 12.6829L5.26628 8.01628L0.599609 6.43294L5.26628 4.84961L6.84961 0.599609Z" stroke="#AB003F" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path> </svg> </span>
+<span class="rc-icon"><svg fill="none" height="14" viewbox="0 0 14 14" width="14" xmlns="http://www.w3.org/2000/svg"> <path d="M6.84961 0.599609L8.43294 5.26628L13.0996 6.43294L8.43294 8.01628L6.84961 12.6829L5.26628 8.01628L0.599609 6.43294L5.26628 4.84961L6.84961 0.599609Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path> </svg> </span>
 <h3 class="rc-card-title">Double Boiled Rice</h3>
 </div>
 <div class="rc-row">
@@ -1361,43 +1364,5 @@
 </div>
 </section>
 
-<section class="trusted-section">
-<div class="container">
-<p class="trusted-label"><span class="eyebrow-dash"></span> OUR PARTNERS <span class="eyebrow-dash"></span></p>
-<h3 class="trusted-title">Trusted by<br/><span class="text-green">Companies Worldwide</span></h3>
-</div>
-<div aria-label="Our partner companies" class="marquee">
-<div class="marquee-track">
-<span class="marquee-item logo-compass"><img alt="kpn fresh" src="/rice/themes/ramajeyam/images/partners/kpn_fresh_1.webp"/></span>
-<span class="marquee-item logo-dmart"><img alt="D·Mart" src="/rice/themes/ramajeyam/images/partners/demart_logo.webp"/></span>
-<span class="marquee-item logo-more"><img alt="More" src="/rice/themes/ramajeyam/images/partners/more_logo.webp"/></span>
-<span class="marquee-item logo-tn_police_logo"><img alt="Tamil Nadu Police" src="/rice/themes/ramajeyam/images/partners/tn_police_logo.webp"/></span>
-<span class="marquee-item logo-jumbotail_logo"><img alt="Jumbotail" src="/rice/themes/ramajeyam/images/partners/jumbotail_logo.webp"/></span>
-<span class="marquee-item logo-pothys_hyper_logo"><img alt="Pothys Hyper" src="/rice/themes/ramajeyam/images/partners/pothys_hyper_logo.webp"/></span>
-<span class="marquee-item logo-savo_mart_logo"><img alt="Savo Mart" src="/rice/themes/ramajeyam/images/partners/savo_mart_logo.webp"/></span>
-<span class="marquee-item logo-sodexo_logo"><img alt="Sodexo" src="/rice/themes/ramajeyam/images/partners/sodexo_logo.webp"/></span>
-<span class="marquee-item logo-foxconn_logo"><img alt="Foxconn" src="/rice/themes/ramajeyam/images/partners/foxconn_logo.webp"/></span>
-<span class="marquee-item logo-rassense_logo"><img alt="Rassense" src="/rice/themes/ramajeyam/images/partners/rassense_logo.webp"/></span>
-<span class="marquee-item logo-compass_group_logo"><img alt="Compass Group" src="/rice/themes/ramajeyam/images/partners/compass_group_logo.webp"/></span>
-<span class="marquee-item logo-zoho_logo"><img alt="Zoho" src="/rice/themes/ramajeyam/images/partners/zoho_logo.webp"/></span>
-<span class="marquee-item logo-parrys_logo"><img alt="Parrys" src="/rice/themes/ramajeyam/images/partners/parrys_logo.webp"/></span>
-<span class="marquee-item logo-aachi_logo"><img alt="Aachi" src="/rice/themes/ramajeyam/images/partners/aachi_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-compass"><img alt="kpn fresh" src="/rice/themes/ramajeyam/images/partners/kpn_fresh_1.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-dmart"><img alt="D·Mart" src="/rice/themes/ramajeyam/images/partners/demart_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-more"><img alt="More" src="/rice/themes/ramajeyam/images/partners/more_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-tn_police_logo"><img alt="Tamil Nadu Police" src="/rice/themes/ramajeyam/images/partners/tn_police_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-jumbotail_logo"><img alt="Jumbotail" src="/rice/themes/ramajeyam/images/partners/jumbotail_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-pothys_hyper_logo"><img alt="Pothys Hyper" src="/rice/themes/ramajeyam/images/partners/pothys_hyper_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-savo_mart_logo"><img alt="Savo Mart" src="/rice/themes/ramajeyam/images/partners/savo_mart_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-sodexo_logo"><img alt="Sodexo" src="/rice/themes/ramajeyam/images/partners/sodexo_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-foxconn_logo"><img alt="Foxconn" src="/rice/themes/ramajeyam/images/partners/foxconn_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-rassense_logo"><img alt="Rassense" src="/rice/themes/ramajeyam/images/partners/rassense_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-compass_group_logo"><img alt="Compass Group" src="/rice/themes/ramajeyam/images/partners/compass_group_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-zoho_logo"><img alt="Zoho" src="/rice/themes/ramajeyam/images/partners/zoho_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-parrys_logo"><img alt="Parrys" src="/rice/themes/ramajeyam/images/partners/parrys_logo.webp"/></span>
-<span aria-hidden="true" class="marquee-item logo-aachi_logo"><img alt="Aachi" src="/rice/themes/ramajeyam/images/partners/aachi_logo.webp"/></span>
-</div>
-</div>
-</section>
 
 </main>

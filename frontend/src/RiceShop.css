@@ -50,18 +50,25 @@
  .grain-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:640px) {
- #featured-store .grain-grid { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; width:100%; padding:0 5% 12px; scroll-padding:5%; }
- #featured-store .grain-tile { flex:0 0 87%; scroll-snap-align:start; }
  .grain-shelf .grain-grid { grid-template-columns:1fr; }
  .site-header .header-right { gap:12px; }
  .site-header .header-inner.container { padding-inline:14px; gap:8px; }
 }
 .grain-controls { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:26px; }
 .grain-controls .grain-all { margin:0; flex:none; }
-.grain-controls button { display:none; }
+.grain-controls button { width:44px; height:44px; border-radius:50%; border:1px solid #bd917c; background:#fffaf2; color:#823724; cursor:pointer; font-size:20px; }
+.grain-controls button:hover { background:#f7e2cf; }
+.grain-controls { flex-wrap:wrap; }
+.grain-loop { display:flex; overflow-x:auto; scrollbar-width:none; padding-block:8px 18px; }
+.grain-loop .grain-grid { display:flex; flex:none; width:auto; max-width:none; gap:0; margin:0; }
+.grain-loop .grain-tile { flex:none; width:calc(max(20vw, min(80vw, 280px)) - 16px); margin-inline:8px; }
+.grain-loop .grain-product { overflow-wrap:anywhere; }
+@media (max-width:480px) {
+  .grain-controls { display:grid; grid-template-columns:repeat(3,44px); }
+  .grain-controls .grain-all { grid-column:1 / -1; text-align:center; }
+}
 @media(max-width:640px) {
   .grain-controls { margin-top:10px; gap:10px; }
-  .grain-controls button { display:block; width:44px; height:44px; background:#fffaf2; color:#823724; border:1px solid #bd917c; border-radius:50%; cursor:pointer; font-size:22px; }
   .grain-controls .grain-all { padding-inline:14px; }
 }
 body:has(.basket-window[open]) { overflow: hidden; }
@@ -70,3 +77,7 @@ body:has(.basket-window[open]) { overflow: hidden; }
 .basket-loading { position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); width:min(90%,360px); background:#fffaf3; padding:36px 26px; border-radius:18px; box-shadow:0 12px 64px #321d1740; }
 .basket-loading button { position:absolute; right:10px; top:6px; font-size:24px; background:none; border:none; cursor:pointer; }
 @media print { body:has(.basket-window[open]) #root { display:none; } }
+.basket-window[open] { z-index: 100000; }
+.mss-track { margin:10px 0; font-size:14px; }
+.mss-track small { display:block; margin-top:4px; }
+.mss-track a { font-weight:600; color:#883c28; text-decoration:underline; }

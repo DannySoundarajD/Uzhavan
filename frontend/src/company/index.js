@@ -9,6 +9,39 @@ import "./preview.css";
 const pages = import.meta.glob("./pages/*.html", { query: "?raw", import: "default" });
 const aliases = new Map([["/about", "/about-us"], ["/export", "/exports"], ["/contact", "/contact-us"]]);
 
+function animateNavigation(root) {
+  const menu = [...root.querySelectorAll("#primary-menu a")];
+  const active = menu.findIndex(link => link.hasAttribute("aria-current"));
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  const key = "uzhavan-navigation";
+  let previous;
+  try {
+    previous = JSON.parse(sessionStorage.getItem(key));
+    sessionStorage.removeItem(key);
+  } catch { return; }
+  for (const link of root.querySelectorAll("#primary-menu a, #mobile-menu a")) {
+    link.addEventListener("click", event => {
+      if (!motion.matches || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      sessionStorage.setItem(key, JSON.stringify({ from: active, to: link.pathname }));
+    });
+  }
+  if (!motion.matches || active < 0 || previous?.to !== location.pathname || previous.from === active) return;
+  const direction = active > previous.from ? 1 : -1;
+  (root.querySelector(".front-page .hero-section") || root.querySelector("#content")).animate([
+    { opacity: 0.35, transform: `translateX(${direction * 28}px)` },
+    { opacity: 1, transform: "translateX(0)" }
+  ], {duration: 420, easing: "cubic-bezier(.22,1,.36,1)"});
+  const current = menu[active];
+  const start = menu[previous.from]?.getBoundingClientRect();
+  const end = current.getBoundingClientRect();
+  if (start?.width && end.width) {
+    current.querySelector(".nav-marker").animate([
+      { transform: `translateX(${start.x + start.width / 2 - end.x - end.width / 2}px)` },
+      { transform: "translateX(0)" }
+    ], {duration: 480, easing: "cubic-bezier(.22,1,.36,1)"});
+  }
+}
+
 export async function renderCompany(root, path) {
   if (path === "/the-forest-of-flavours-that-brings-people-together") return location.replace("/blog/");
   const route = aliases.get(path) || path;
@@ -49,7 +82,17 @@ export async function renderCompany(root, path) {
     if ((link.pathname.replace(/\/+$/, "") || "/") === route) {
       link.parentElement.classList.add("current-menu-item");
       link.setAttribute("aria-current", "page");
+      if (link.closest("#primary-menu")) {
+        const marker = document.createElement("span");
+        marker.className = "nav-marker";
+        link.append(marker);
+      }
     }
+  }
+  animateNavigation(root);
+  for (const link of root.querySelectorAll(".site-footer a[href]")) {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
   }
   root.addEventListener("submit", event => {
     event.preventDefault();

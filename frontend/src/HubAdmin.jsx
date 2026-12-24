@@ -1,0 +1,69 @@
+import { useEffect, useState } from "react";
+
+export function Hubs({api, perform, busy}) {
+  const [hubs, setHubs] = useState([]);
+  const [edit, setEdit] = useState(null);
+  const [error, setError] = useState("");
+  const load = async () => setHubs(await api("/api/admin/hubs"));
+  useEffect(()=>{load().catch(e=>setError(e.message))},[]);
+  async function save(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const body = {...Object.fromEntries(data),active:data.has("active")};
+    const ok = await perform(async()=>{
+      await api("/api/admin/hubs"+(edit?"/"+edit.id:""),{method:edit?"PUT":"POST",body:JSON.stringify(body)});
+      await load();
+    },"Pickup hub saved.");
+    if (ok) {setEdit(null);form.reset()}
+  }
+  function remove(h) {
+    if (!confirm("Remove "+h.name+" from checkout? Existing orders will keep the counter details.")) return;
+    perform(async()=>{
+      await api("/api/admin/hubs/"+h.id,{method:"DELETE"});
+      if (h.id===edit?.id) setEdit(null);
+      await load();
+    },"Pickup hub removed.");
+  }
+  const field = (key,label,props={}) => <label>{label}<input required name={key} defaultValue={edit?.[key]??""} {...props}/></label>;
+  return <div className="admin-tab-content parcel">
+    <h2>MSS pickup hubs</h2>
+    <p>GPS uses the counter coordinates. Add nearby PIN codes to suggest this counter to more customers.</p>
+    {error && <p role="alert">{error}</p>}
+    <form key={edit?.id || "new"} onSubmit={save}>
+      <div className="parcel-fields">
+        {field("name","Counter name")}{field("phone","Counter mobile",{type:"tel",pattern:"[6-9][0-9]{9}"})}
+        {field("address","Street & landmark")}{field("city","City / area")}
+        {field("state","State",{defaultValue:edit?.state??"Tamil Nadu"})}{field("pin","PIN code",{pattern:"[1-9][0-9]{5}"})}
+        {field("lat","Latitude",{type:"number",step:"any",min:6,max:38})}{field("lng","Longitude",{type:"number",step:"any",min:68,max:98})}
+        {field("servicePins","Nearby PIN codes (comma separated)",{required:false})}
+        {field("freight","Freight per bag (₹)",{type:"number",min:0,max:10000,defaultValue:edit?.freight??109})}
+      </div>
+      <label className="wa-opt"><input type="checkbox" name="active" defaultChecked={edit?.active??true}/>Available at checkout</label>
+      <button disabled={busy} className="button button-primary">{edit?"Save hub":"Add hub"}</button>
+      {edit && <button type="button" className="button button-quiet" onClick={()=>setEdit(null)}>Cancel</button>}
+    </form>
+    {hubs.map(h=><div className="hub-admin" key={h.id}><span><strong>{h.name} · {h.city} {h.pin}</strong>{!h.active && " · Inactive"}<small>{h.address} · {h.phone} · ₹{h.freight}/bag</small></span>
+      <button className="button button-quiet" onClick={e=>{setEdit(h);e.currentTarget.closest(".parcel").scrollIntoView({block:"center"})}}>Edit</button>
+      <button className="button button-quiet" disabled={busy} onClick={()=>remove(h)}>Remove</button>
+    </div>)}
+  </div>;
+}
+
+export function Dispatch({order, api, perform, setOrders, busy}) {
+  function save(event) {
+    event.preventDefault();
+    const gc = new FormData(event.currentTarget).get("gc");
+    perform(async()=>{
+      const updated = await api("/api/admin/orders/"+order.id+"/tracking",{method:"PUT",body:JSON.stringify({gc})});
+      setOrders(list=>list.map(o=>o.id===order.id?updated:o));
+    },"MSS tracking number saved.");
+  }
+  return <form className="dispatch" onSubmit={save}>
+    <span>{order.customer.address} · {order.customer.alternate} {order.customer.email}<br/>
+      Freight ₹{order.freight} at pickup · WhatsApp {order.whatsappStatus} · {order.paymentId || "Demo"}
+      {order.stockReview && <strong> · Stock needs review</strong>}</span>
+    <input name="gc" aria-label="MSS GC or LR number" placeholder="MSS GC / LR number" required defaultValue={order.gc} maxLength={40}/>
+    <button className="button button-outline" disabled={busy}>Save tracking</button>
+  </form>;
+}

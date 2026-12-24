@@ -1,3 +1,5 @@
+import { ParcelCheckout, Tracking } from "./ParcelCheckout";
+import { Hubs, Dispatch } from "./HubAdmin";
 import SiteEditor from "./SiteEditor";
 import { RiceShop, readBasket, basketKey } from "./RiceShop";
 const isShop = location.pathname.replace(/\/+$/, "") === "/shop";
@@ -98,7 +100,7 @@ function useDialogFocus(dialogRef, onClose) {
     const previousFocus = document.activeElement;
     const dialog = dialogRef.current;
     const focusable = () => dialog?.querySelectorAll(
-      'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]',
+      'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]',
     ) ?? [];
     focusable()[0]?.focus();
     function handleKeyDown(event) {
@@ -500,7 +502,7 @@ function ProductCard({ saved, toggle, product, onAdd, onPreview, revealDelay = 0
 }
 
 function HomePage({ wishlist, toggle, onProfile, storeData, onPreview, onAdd, onOpenCart, cartCount }) {
-  const { products, gifts, settings } = storeData;
+  const { products, gifts } = storeData;
   const activeGifts = gifts.filter((gift) => gift.active).sort((a, b) => a.minimumSpend - b.minimumSpend);
   return (
     <>
@@ -545,9 +547,9 @@ function HomePage({ wishlist, toggle, onProfile, storeData, onPreview, onAdd, on
           <div className="promise-heading scroll-reveal" data-scroll-reveal>
             <p className="eyebrow eyebrow-light"><span className="eyebrow-line" /> A SHARE THAT GROWS</p>
             <h2>Your meal can<br />help <em>grow good.</em></h2>
-            <p>A share of qualifying rice purchases goes towards farmer welfare. It comes from your rice order—not an extra checkout fee.</p>
+            <p>₹10 from every bag of rice goes towards farmer welfare.</p>
             <div className="promise-math"><span>YOUR RICE ORDER</span><span className="math-line" /><strong>A SHARE</strong><span>FOR FARMER WELFARE</span></div>
-            <span className="promise-footnote">*On qualifying orders. No extra fee is added.</span>
+            <span className="promise-footnote">Every purchase includes a certificate.</span>
           </div>
           <div className="promise-rewards scroll-reveal" data-scroll-reveal>
             <div className="reward-heading"><span className="mini-kicker">A THANK-YOU FROM US</span><span>Free gifts with qualifying rice orders</span></div>
@@ -656,13 +658,11 @@ function BasketEntrance() {
   );
 }
 
-export function CartDialog({ onBrowse, profile, direct = false, items, products, gifts, settings, onClose, onQuantity, onRemove, onComplete }) {
+export function CartDialog({ onBrowse, profile, direct = false, items, products, gifts, hubs, paymentMode, onClose, onQuantity, onRemove, onComplete }) {
   const [checkout, setCheckout] = useState(direct);
-  const [customer, setCustomer] = useState(profile || { name: "", phone: "", email: "", address: "" });
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const dialogRef = useRef(null);
-  useDialogFocus(dialogRef, onClose);
+  useDialogFocus(dialogRef, () => { if (!busy) onClose(); });
   const cartItems = items.map((item) => ({ ...item, product: products.find((product) => product.id === item.productId) })).filter((item) => item.product);
   const subtotal = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const earnedGift = gifts.filter((gift) => gift.active && subtotal >= gift.minimumSpend).sort((a, b) => b.minimumSpend - a.minimumSpend)[0];
@@ -680,38 +680,16 @@ export function CartDialog({ onBrowse, profile, direct = false, items, products,
   useLayoutEffect(() => {
     dialogRef.current.scrollTop = 0;
   }, [checkout]);
-  const certEligible = subtotal >= settings.certificateThreshold;
-
-  async function submitOrder(event) {
-    event.preventDefault();
-    setError("");
-    setBusy(true);
-    try {
-      const order = await api("/api/orders", {
-        method: "POST",
-        body: JSON.stringify({
-          customer,
-          items: cartItems.map((item) => ({ productId: item.productId, quantity: item.quantity })),
-        }),
-      });
-      await onComplete(order);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <div className={direct ? "overlay" : "overlay basket-overlay"} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      {!direct && <BasketEntrance />}
-      <section ref={dialogRef} className={`dialog cart-dialog${checkout ? "" : " harvest-cart"}`} role="dialog" aria-modal="true" aria-labelledby="cart-heading">
+    <div className={direct || checkout ? "overlay" : "overlay basket-overlay"} onMouseDown={(event) => { if (!busy && event.target === event.currentTarget) onClose(); }}>
+      {!direct && !checkout && <BasketEntrance />}
+      <section ref={dialogRef} className={`dialog cart-dialog${checkout ? " parcel-dialog" : " harvest-cart"}`} role="dialog" aria-modal="true" aria-labelledby="cart-heading">
         <div className="dialog-header">
           <div>
-            <p className="mini-kicker">{checkout ? "JUST A FEW DETAILS" : <><Icon name="grain" size={17} /> {shopName.toUpperCase()} RICE</>}</p>
-            <h2 id="cart-heading">{checkout ? "Delivery details" : "Your basket"}{!checkout && packCount > 0 && <small>{packCount} {packCount === 1 ? "pack" : "packs"}</small>}</h2>
+            <p className="mini-kicker">{checkout ? "UZHAVAN · MSS PARCEL SERVICE" : <><Icon name="grain" size={17} /> {shopName.toUpperCase()} RICE</>}</p>
+            <h2 id="cart-heading">{checkout ? "Checkout" : "Your basket"}{!checkout && packCount > 0 && <small>{packCount} {packCount === 1 ? "pack" : "packs"}</small>}</h2>
           </div>
-          <button className="icon-button" onClick={onClose} aria-label="Close basket"><Icon name="close" /></button>
+          <button className="icon-button" disabled={busy} onClick={onClose} aria-label="Close basket"><Icon name="close" /></button>
         </div>
         {cartItems.length === 0 ? (
           <div className="cart-empty">
@@ -721,23 +699,9 @@ export function CartDialog({ onBrowse, profile, direct = false, items, products,
             <button className="button button-primary" onClick={browseRice}>Explore our rice <Icon name="arrow" size={17} /></button>
           </div>
         ) : checkout ? (
-          <form onSubmit={submitOrder} className="checkout-form">
-            <div className="checkout-items">
-              {cartItems.map((item) => <div className="checkout-line" key={item.productId}><span>{item.quantity} × {item.product.name}</span><strong>{money(item.product.price * item.quantity)}</strong></div>)}
-              <div className="checkout-line checkout-total"><strong>Rice total</strong><strong>{money(subtotal)}</strong></div>
-            </div>
-            {earnedGift && <p className="gift-note"><Icon name="check" size={17} /> Your order includes <strong>{earnedGift.name}</strong> as a free gift.</p>}
-            <div className="field-grid">
-              <label>Full name<input autoComplete="name" required maxLength={100} value={customer.name} onChange={(event) => setCustomer({ ...customer, name: event.target.value })} /></label>
-              <label>Phone number<input autoComplete="tel" type="tel" required minLength={7} maxLength={30} title="Enter a valid phone number" value={customer.phone} onChange={(event) => setCustomer({ ...customer, phone: event.target.value })} /></label>
-              <label className="field-full">Email <span className="optional-label">optional</span><input autoComplete="email" type="email" maxLength={160} value={customer.email} onChange={(event) => setCustomer({ ...customer, email: event.target.value })} /></label>
-              <label className="field-full">Delivery address<textarea autoComplete="street-address" required maxLength={240} rows="3" value={customer.address} onChange={(event) => setCustomer({ ...customer, address: event.target.value })} /></label>
-            </div>
-            {certEligible ? <p className="certificate-note"><Icon name="leaf" size={18} /> This order qualifies for a farmer-welfare certificate. A share of your rice purchase supports farmer welfare, already included in your rice total.</p> : <p className="threshold-note">A farmer-welfare certificate is included on rice orders of {money(settings.certificateThreshold)} or more.</p>}
-            {error && <p className="form-error" role="alert">{error}</p>}
-            <div className="dialog-actions"><button type="button" className="button button-quiet" onClick={direct ? onClose : () => setCheckout(false)}>{direct ? "Cancel" : "Back to basket"}</button><button type="submit" className="button button-primary" disabled={busy}>{busy ? "Placing order…" : `Place order · ${money(subtotal)}`}</button></div>
-            <small className="demo-checkout-note">Demo checkout: payment processing can be connected when you choose a provider.</small>
-          </form>
+          <ParcelCheckout hubs={hubs} paymentMode={paymentMode} profile={profile} lines={cartItems}
+            subtotal={subtotal} gift={earnedGift} api={api} busy={busy} setBusy={setBusy}
+            back={direct ? onClose : () => setCheckout(false)} complete={onComplete}/>
         ) : (
           <div className="cart-layout">
             <div className="cart-lines">
@@ -768,7 +732,7 @@ export function CartDialog({ onBrowse, profile, direct = false, items, products,
                 <progress aria-label={`Progress towards ${nextGift.name}`} value={subtotal} max={nextGift.minimumSpend} />
                 <small>{nextGift.name}</small>
               </div>}
-              {certEligible && <p className="basket-certificate"><Icon name="sprout" size={18} /> Farmer-welfare certificate included</p>}
+              <p className="basket-certificate"><Icon name="sprout" size={18} /> Farmer-welfare certificate included</p>
               <div className="summary-row summary-total" aria-live="polite"><span>Total</span><strong>{money(subtotal)}</strong></div>
               <button className="button button-primary button-wide" onClick={() => setCheckout(true)}>Continue to checkout <Icon name="arrow" size={17} /></button>
             </div>
@@ -828,7 +792,8 @@ function Bill({ order }) {
       ))}
       {order.gift && <div className="bill-line"><span>{order.gift.name}</span><strong>Free gift</strong></div>}
       <div className="bill-line bill-total"><strong>Order total</strong><strong>{money(order.total)}</strong></div>
-      <small>Demo checkout. No payment was collected.</small>
+      {order.hub && <><p>MSS freight at pickup · {money(order.freight)}</p><Tracking token={order.trackingToken}/></>}
+      <small>{order.payment === "razorpay" ? "Paid via Razorpay · " + order.paymentId : "Demo checkout. No payment was collected."}</small>
     </div>
   );
 }
@@ -858,7 +823,7 @@ export function CertificateDialog({ order, replay, showCertificate, onClose }) {
         </div>
         {intro ? (
           <div className="order-intro" role="status">
-            {stage === "flight" ? <OrderFlight /> : <p>Your order will be delivered soon.</p>}
+            {stage === "flight" ? <OrderFlight /> : <p>Your rice will be sent to your pickup counter.</p>}
             <button className="button button-outline" onClick={() => setStage("bill")}>View bill <Icon name="arrow" size={16} /></button>
           </div>
         ) : stage === "bill" ? (
@@ -903,12 +868,7 @@ function AdminPage({ storeData, onReload, onLogout }) {
   const [editingGift, setEditingGift] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [settings, setSettings] = useState(storeData.settings);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    setSettings(storeData.settings);
-  }, [storeData.settings]);
 
   useEffect(() => {
     api("/api/admin/orders").then(setOrders).catch((requestError) => setError(requestError.message));
@@ -969,15 +929,6 @@ function AdminPage({ storeData, onReload, onLogout }) {
     }
   }
 
-  async function saveSettings(event) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const nextSettings = {
-      certificateThreshold: Number(form.get("certificateThreshold")),
-    };
-    await perform(() => api("/api/admin/settings", { method: "PUT", body: JSON.stringify(nextSettings) }), "Farmer-welfare settings saved.");
-  }
-
   const certificateCount = orders.filter((order) => order.certificate).length;
   return (
     <div className="admin-page">
@@ -991,14 +942,14 @@ function AdminPage({ storeData, onReload, onLogout }) {
           <article><span>RICE VARIETIES</span><strong>{storeData.products.length}</strong><small>Available to browse</small></article>
           <article><span>FREE GIFT OPTIONS</span><strong>{storeData.gifts.filter((gift) => gift.active).length}</strong><small>Active reward levels</small></article>
           <article><span>ORDERS RECEIVED</span><strong>{orders.length}</strong><small>{certificateCount} welfare {certificateCount === 1 ? "certificate" : "certificates"} issued</small></article>
-          <article className="admin-stat-highlight"><span>FARMER WELFARE</span><strong>A share</strong><small>On rice orders from {money(storeData.settings.certificateThreshold)}</small></article>
+          <article className="admin-stat-highlight"><span>FARMER WELFARE</span><strong>₹10 / bag</strong><small>Certificate with every order</small></article>
         </div>
         <div className="admin-workspace">
           <div className="admin-tabs" role="tablist" aria-label="Shop administration">
-            <button role="tab" aria-selected={tab === "site"} className={tab === "site" ? "active" : ""} onClick={() => setTab("site")}>Homepage &amp; events</button>
+            <button role="tab" aria-selected={tab === "site"} className={tab === "site" ? "active" : ""} onClick={() => setTab("site")}>Events, news &amp; articles</button>
             <button role="tab" aria-selected={tab === "products"} className={tab === "products" ? "active" : ""} onClick={() => setTab("products")}>Rice products <span>{storeData.products.length}</span></button>
             <button role="tab" aria-selected={tab === "gifts"} className={tab === "gifts" ? "active" : ""} onClick={() => setTab("gifts")}>Free gifts <span>{storeData.gifts.length}</span></button>
-            <button role="tab" aria-selected={tab === "settings"} className={tab === "settings" ? "active" : ""} onClick={() => setTab("settings")}>Farmer welfare</button>
+            <button role="tab" aria-selected={tab === "hubs"} className={tab === "hubs" ? "active" : ""} onClick={() => setTab("hubs")}>Pickup hubs</button>
             <button role="tab" aria-selected={tab === "orders"} className={tab === "orders" ? "active" : ""} onClick={() => setTab("orders")}>Orders <span>{orders.length}</span></button>
           </div>
           {notice && <p className="admin-notice" role="status"><Icon name="check" size={17} /> {notice}</p>}
@@ -1057,20 +1008,7 @@ function AdminPage({ storeData, onReload, onLogout }) {
             </div>
           )}
 
-          {tab === "settings" && (
-            <div className="admin-tab-content settings-content">
-              <div className="admin-section-heading"><div><p className="mini-kicker">YOUR SHARED HARVEST</p><h2>Farmer welfare</h2></div><span>Choose when a customer qualifies for a farmer-welfare certificate.</span></div>
-              <div className="settings-explainer"><Icon name="sprout" size={24} /><p>The contribution is a share of the rice total customers already pay—not an extra checkout fee. Orders below the minimum do not receive a certificate.</p></div>
-              <form className="admin-form settings-form" onSubmit={saveSettings}>
-                <div className="field-grid">
-                  <label>Certificate minimum rice total (₹)<input name="certificateThreshold" type="number" min="1" max="1000000" step="1" required value={settings.certificateThreshold} onChange={(event) => setSettings({ ...settings, certificateThreshold: Number(event.target.value) })} /><small>Orders at or above this amount receive a printable certificate.</small></label>
-                  <p className="welfare-share-copy field-full">A share of each qualifying rice purchase is set aside for farmer welfare. It is included in the rice price, not added as a checkout fee.</p>
-                </div>
-                <button className="button button-primary" disabled={busy}>{busy ? "Saving…" : "Save welfare settings"} <Icon name="arrow" size={16} /></button>
-              </form>
-            </div>
-          )}
-
+          {tab === "hubs" && <Hubs api={api} perform={perform} busy={busy}/>}
           {tab === "orders" && (
             <div className="admin-tab-content">
               <div className="admin-section-heading"><div><p className="mini-kicker">FROM THE SHOP FLOOR</p><h2>Recent orders</h2></div><span>Customer and farmer-welfare details for each order.</span></div>
@@ -1079,11 +1017,12 @@ function AdminPage({ storeData, onReload, onLogout }) {
                 <span className="manage-main"><strong>{order.customer.name}</strong><small>{order.id} · {order.customer.phone}</small><small>{order.items.map((item) => `${item.quantity} × ${item.name}`).join(", ")}</small></span>
                 <span className="order-farmer">{order.certificate ? <><strong>Certificate issued</strong><small>Farmer welfare</small></> : <small>No certificate</small>}</span>
                 <strong className="manage-price">{money(order.total)}</strong>
+                {order.hub && <Dispatch order={order} api={api} perform={perform} busy={busy} setOrders={setOrders}/>}
               </article>)}</div>}
             </div>
           )}
         </div>
-        <p className="admin-security-note">Payment processing can be connected when you choose a provider.</p>
+        <p className="admin-security-note">{storeData.paymentMode === "razorpay" ? "Razorpay checkout enabled" : storeData.paymentMode === "demo" ? "Preview mode · Orders do not collect payment or send messages." : "Set up Razorpay to enable online payment."}</p>
       </main>
     </div>
   );
@@ -1317,7 +1256,7 @@ function App() {
       {delivery && <BasketDelivery delivery={delivery} onFinish={setDelivery} />}
       {preview && <ProductPreview product={preview} onClose={() => setPreview(null)} onAdd={addToCart}
         onBuy={product => { setPreview(null); setBuyNow(product); }} />}
-      {(cartOpen || buyNow) && <CartDialog profile={{ name: "", phone: "", email: "", ...account.profile, address: account.addresses[0]?.address || "" }} direct={Boolean(buyNow)} items={buyNow ? [{ productId: buyNow.id, quantity: 1 }] : cart} products={storeData.products} gifts={storeData.gifts} settings={storeData.settings} onClose={() => { setCartOpen(false); setBuyNow(null); }} onQuantity={setCartQuantity} onRemove={(id) => setCart((current) => current.filter((item) => item.productId !== id))} onComplete={completeOrder} />}
+      {(cartOpen || buyNow) && <CartDialog profile={{ name: "", phone: "", email: "", ...account.profile, address: account.addresses[0]?.address || "" }} direct={Boolean(buyNow)} items={buyNow ? [{ productId: buyNow.id, quantity: 1 }] : cart} products={storeData.products} gifts={storeData.gifts} hubs={storeData.hubs} paymentMode={storeData.paymentMode} onClose={() => { setCartOpen(false); setBuyNow(null); }} onQuantity={setCartQuantity} onRemove={(id) => setCart((current) => current.filter((item) => item.productId !== id))} onComplete={completeOrder} />}
       {profileOpen && <Account account={account} orders={orders} store={storeData} money={money}
         basketTotal={cart.reduce((total, item) => total + item.quantity * (storeData.products.find(p => p.id === item.productId)?.price || 0), 0)}
         update={changes => setAccount(current => ({ ...current, ...changes }))} toggle={toggleSaved}
