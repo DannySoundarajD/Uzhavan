@@ -621,137 +621,6 @@ export function mountTheme() {
 		updateControls();
 	}
 
-	/* ── Products page: single-select category filter, sort, and pagination ── */
-	function initProductFilters() {
-		const PER_PAGE   = 5;
-		const rowsWrap   = document.querySelector('.product-rows');
-		const rows       = Array.from(document.querySelectorAll('.product-row'));
-		const catBtns    = Array.from(document.querySelectorAll('.js-cat-filter .ps-cat'));
-		const toolbarEl  = document.querySelector('.products-toolbar');
-		const countEl    = document.querySelector('.products-count strong');
-		const emptyMsg   = document.querySelector('.products-empty');
-		const sortSelect = document.querySelector('.js-sort');
-		const pagNav     = document.querySelector('.products-pagination');
-		const pagNums    = pagNav ? pagNav.querySelector('.pg-nums') : null;
-		const prevBtn    = pagNav ? pagNav.querySelector('.pg-prev') : null;
-		const nextBtn    = pagNav ? pagNav.querySelector('.pg-next') : null;
-		if (!rows.length) return;
-
-		let activeCat   = 'all';
-		let currentPage = 1;
-		let filteredRows = rows.slice();
-
-		// After changing the category filter, scroll up to the toolbar (count + Sort By)
-		// so the user lands back at the top of the results instead of staying wherever
-		// they were scrolled to, which could now be past the end of a shorter filtered list.
-		function scrollToToolbar() {
-			if (!toolbarEl) return;
-			const headerOffset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 80;
-			const top = toolbarEl.getBoundingClientRect().top + window.pageYOffset - headerOffset - 16;
-			window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-		}
-
-		function rowMatches(row) {
-			// data-category is a space-separated list (a product can belong to more than
-			// one category), so a single active filter can still match any of them.
-			const rowCats = (row.getAttribute('data-category') || '').split(/\s+/);
-			return activeCat === 'all' || rowCats.indexOf(activeCat) !== -1;
-		}
-
-		function renderPagination(totalPages) {
-			if (!pagNav) return;
-			if (totalPages <= 1) { pagNav.hidden = true; return; }
-			pagNav.hidden = false;
-			if (pagNums) {
-				pagNums.innerHTML = '';
-				for (let i = 1; i <= totalPages; i++) {
-					const a = document.createElement('a');
-					a.href = '#';
-					a.className = 'pg-num' + (i === currentPage ? ' is-active' : '');
-					a.textContent = String(i);
-					a.addEventListener('click', function (e) {
-						e.preventDefault();
-						currentPage = i;
-						render();
-						scrollToToolbar();
-					});
-					pagNums.appendChild(a);
-				}
-			}
-			if (prevBtn) prevBtn.classList.toggle('is-disabled', currentPage <= 1);
-			if (nextBtn) nextBtn.classList.toggle('is-disabled', currentPage >= totalPages);
-		}
-
-		function render() {
-			filteredRows = rows.filter(rowMatches);
-			const totalPages = Math.max(1, Math.ceil(filteredRows.length / PER_PAGE));
-			currentPage = Math.min(Math.max(1, currentPage), totalPages);
-
-			const start = (currentPage - 1) * PER_PAGE;
-			const pageRows = filteredRows.slice(start, start + PER_PAGE);
-
-			rows.forEach(function (row) { row.style.display = pageRows.indexOf(row) === -1 ? 'none' : ''; });
-
-			if (countEl) countEl.textContent = filteredRows.length;
-			if (emptyMsg) emptyMsg.hidden = filteredRows.length !== 0;
-			renderPagination(totalPages);
-		}
-
-		const toggle = document.querySelector('.ps-toggle');
-		toggle.addEventListener('click', () => {
-			toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
-		});
-		catBtns.forEach(function (btn) {
-			btn.setAttribute('aria-pressed', String(btn.classList.contains('is-active')));
-			btn.addEventListener('click', function () {
-				activeCat = btn.getAttribute('data-cat') || 'all';
-				catBtns.forEach(function (b) {
-					b.classList.toggle('is-active', b === btn);
-					b.setAttribute('aria-pressed', String(b === btn));
-				});
-				toggle.querySelector('span').textContent = btn.textContent;
-				toggle.setAttribute('aria-expanded', 'false');
-				currentPage = 1;
-				render();
-				if (toggle.offsetWidth) toggle.focus({preventScroll:true});
-				else scrollToToolbar();
-			});
-		});
-
-		if (prevBtn) {
-			prevBtn.addEventListener('click', function (e) {
-				e.preventDefault();
-				if (currentPage > 1) { currentPage -= 1; render(); scrollToToolbar(); }
-			});
-		}
-		if (nextBtn) {
-			nextBtn.addEventListener('click', function (e) {
-				e.preventDefault();
-				const totalPages = Math.max(1, Math.ceil(filteredRows.length / PER_PAGE));
-				if (currentPage < totalPages) { currentPage += 1; render(); scrollToToolbar(); }
-			});
-		}
-
-		if (sortSelect) {
-			sortSelect.addEventListener('change', function () {
-				const val = sortSelect.value;
-				if (!val || !rowsWrap) return;
-				rows.sort(function (a, b) {
-					const nameA = (a.getAttribute('data-name') || '').toLowerCase();
-					const nameB = (b.getAttribute('data-name') || '').toLowerCase();
-					if (val === 'name-asc')  return nameA.localeCompare(nameB);
-					if (val === 'name-desc') return nameB.localeCompare(nameA);
-					return 0;
-				});
-				rows.forEach(function (row) { rowsWrap.appendChild(row); });
-				currentPage = 1;
-				render();
-			});
-		}
-
-		render();
-	}
-
 	/* ── Exports page: "Global reach" region filter ── */
 	function initGlobalReach() {
 		const filters = document.querySelectorAll('.gr-filter');
@@ -1095,7 +964,7 @@ export function mountTheme() {
 		
 		initSegments();
 		initNewsSlider();
-		initProductFilters();
+
 		initGlobalReach();
 		initEventVideoModal();
 		initCertPdfModal();

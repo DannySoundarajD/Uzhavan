@@ -148,6 +148,12 @@ function ProductLoop({ products, ...props }) {
 }
 
 export function mountShopping(root) {
+  const catalogue = root.querySelector("#store-catalogue");
+  if (catalogue) {
+    import("./company/Catalogue.jsx").then(({Catalogue}) => {
+      createRoot(catalogue).render(<Catalogue Pack={Pack} filters={root.querySelector("#catalogue-filters")} />);
+    });
+  }
   const slot = root.querySelector("#featured-store");
   const trigger = root.querySelector(".grain-cart");
   async function openCart(items) {

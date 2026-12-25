@@ -893,6 +893,7 @@ function AdminPage({ storeData, onReload, onLogout }) {
       weight: form.get("weight"),
       price: Number(form.get("price")),
       stock: Number(form.get("stock")),
+      category: form.get("category"),
       highlight: form.get("highlight"),
     };
     const target = editingProduct ? `/api/admin/products/${editingProduct.id}` : "/api/admin/products";
@@ -969,6 +970,8 @@ function AdminPage({ storeData, onReload, onLogout }) {
                   <label className="field-full">Description<input name="description" required maxLength={240} defaultValue={editingProduct?.description ?? ""} /></label>
                   <label>Price (₹)<input name="price" type="number" min="1" step="1" required defaultValue={editingProduct?.price ?? ""} /></label>
                   <label>Stock (packs)<input name="stock" type="number" min="0" step="1" required defaultValue={editingProduct?.stock ?? 0} /></label>
+                  <label className="field-full">Category<input name="category" list="rice-types" required maxLength={40} defaultValue={editingProduct?.category ?? "Rice"} /></label>
+                  <datalist id="rice-types">{[...new Set(["Rice","Boiled Rice","Idli Rice","Raw Rice","Steam Rice","Double Boiled Rice","Dal","Millets","Traditional Rice",...storeData.products.map(p=>p.category).filter(Boolean)])].map(type=><option key={type} value={type}/>)}</datalist>
                   <label className="field-full">Short shelf label<input name="highlight" required maxLength={40} placeholder="e.g. Everyday favourite" defaultValue={editingProduct?.highlight ?? ""} /></label>
                 </div>
                 <button className="button button-primary" disabled={busy}>{busy ? "Saving…" : editingProduct ? "Save rice pack" : "Add to rice shelf"} <Icon name="arrow" size={16} /></button>

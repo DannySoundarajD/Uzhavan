@@ -227,6 +227,7 @@ function productFromBody(body, existing = {}) {
     weight: requireText(body.weight, "Pack size", 40),
     price: requireWholeNumber(body.price, "Price", { minimum: 1, maximum: 1000000 }),
     stock: requireWholeNumber(body.stock, "Stock", { minimum: 0, maximum: 100000 }),
+    category: requireText(body.category ?? existing.category ?? "Rice", "Category", 40),
     highlight: requireText(body.highlight, "Product label", 40),
   };
 }

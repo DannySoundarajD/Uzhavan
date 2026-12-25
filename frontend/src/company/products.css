@@ -182,3 +182,11 @@
   .pg-num { width: clamp(29px, 8.5vw, 38px); height: 36px; }
   .products-layout { grid-template-columns: minmax(0, 1fr); }
 }
+#store-catalogue { scroll-margin-top:calc(var(--header-h, 80px) + 16px); overflow-wrap:anywhere; }
+#store-catalogue .grain-photo { width:100%; --pack:#923e2c; --paper:#f9eee7; padding:8px 0; }
+#store-catalogue .product-row:nth-child(even) .grain-photo { --pack:#45583e; }
+#store-catalogue .grain-pack img { height:auto; }
+#store-catalogue .product-row-img { width:100%; margin:auto; }
+#store-catalogue .product-info-footer { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.catalogue-price { margin:18px 0; color:#883c28; font-weight:600; }
+#store-catalogue .pg-link:disabled { opacity:.45; cursor:default; }
