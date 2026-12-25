@@ -79,7 +79,7 @@ export function setupCustomers(root) {
       const user=await response.json();
       for(const slot of root.querySelectorAll(".customer-links")) {
         if(!user){
-          slot.innerHTML='<a href="/login">Log in</a><a href="/signup">Sign up</a>';
+          slot.innerHTML='<a href="/login">Log in</a>';
           continue;
         }
         slot.innerHTML='<a class="member-icon" href="/profile" aria-label="Profile and orders"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2" stroke-linecap="round"/></svg></a>';
